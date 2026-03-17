@@ -1,4 +1,4 @@
-﻿const API_BASE = "http://localhost:8000";
+const API_BASE = window.location.origin;
 const AUTH_STORAGE_KEY = "ella_os_auth";
 const inflightGetRequests = new Map();
 let redirectingToLogin = false;
