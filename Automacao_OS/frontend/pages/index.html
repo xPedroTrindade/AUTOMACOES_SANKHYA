@@ -1,5 +1,6 @@
 ﻿<!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -23,7 +24,10 @@
       --radius: 24px;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
       min-height: 100vh;
@@ -42,9 +46,9 @@
       width: min(1080px, 100%);
       display: grid;
       grid-template-columns: 1.1fr 0.9fr;
-      background: rgba(255,255,255,0.78);
+      background: rgba(255, 255, 255, 0.78);
       backdrop-filter: blur(16px);
-      border: 1px solid rgba(255,255,255,0.7);
+      border: 1px solid rgba(255, 255, 255, 0.7);
       border-radius: var(--radius);
       overflow: hidden;
       box-shadow: var(--shadow);
@@ -53,7 +57,7 @@
     .hero {
       padding: 56px;
       background:
-        linear-gradient(150deg, rgba(22,63,47,0.98), rgba(31,106,70,0.92)),
+        linear-gradient(150deg, rgba(22, 63, 47, 0.98), rgba(31, 106, 70, 0.92)),
         url("../assets/img/robo_automacao.png") center/280px no-repeat;
       color: #fff;
       position: relative;
@@ -67,18 +71,22 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(255,255,255,0.06), transparent 28%, rgba(0,0,0,0.18));
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 28%, rgba(0, 0, 0, 0.18));
       pointer-events: none;
     }
 
-    .hero > * { position: relative; z-index: 1; }
+    .hero>* {
+      position: relative;
+      z-index: 1;
+    }
+
     .eyebrow {
       display: inline-flex;
       gap: 8px;
       align-items: center;
       padding: 8px 14px;
       border-radius: 999px;
-      background: rgba(255,255,255,0.12);
+      background: rgba(255, 255, 255, 0.12);
       width: fit-content;
       font-size: 12px;
       letter-spacing: .08em;
@@ -97,7 +105,7 @@
       margin: 0;
       max-width: 420px;
       line-height: 1.7;
-      color: rgba(255,255,255,0.82);
+      color: rgba(255, 255, 255, 0.82);
       font-size: 15px;
     }
 
@@ -108,7 +116,7 @@
       display: grid;
       gap: 12px;
       font-size: 14px;
-      color: rgba(255,255,255,0.92);
+      color: rgba(255, 255, 255, 0.92);
     }
 
     .hero li::before {
@@ -191,7 +199,7 @@
 
     .field input:focus {
       border-color: var(--green-500);
-      box-shadow: 0 0 0 4px rgba(49,160,106,0.15);
+      box-shadow: 0 0 0 4px rgba(49, 160, 106, 0.15);
     }
 
     .submit {
@@ -211,28 +219,47 @@
       font-weight: 600;
     }
 
-    .status.error { color: var(--danger); }
-    .status.ok { color: var(--green-700); }
-    .hidden { display: none; }
+    .status.error {
+      color: var(--danger);
+    }
+
+    .status.ok {
+      color: var(--green-700);
+    }
+
+    .hidden {
+      display: none;
+    }
 
     @media (max-width: 900px) {
-      .shell { grid-template-columns: 1fr; }
-      .hero { min-height: auto; padding: 36px; }
-      .panel { padding: 28px; }
+      .shell {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        min-height: auto;
+        padding: 36px;
+      }
+
+      .panel {
+        padding: 28px;
+      }
     }
   </style>
 </head>
+
 <body>
   <main class="shell">
     <section class="hero">
       <div>
         <div class="eyebrow">ELLA OS <span>Controle interno</span></div>
         <h1>Acesse o sistema com seguranca.</h1>
-        <p>Cadastre um usuario para uso interno e entre no painel principal do sistema. O acesso agora depende de autenticacao valida no backend.</p>
+        <p>Cadastre um usuario para uso interno e entre no painel principal do sistema. O acesso agora depende de
+          autenticacao valida via Supabase.</p>
       </div>
       <ul>
         <li>Login com sessao persistida no navegador</li>
-        <li>Cadastro de novos usuarios sem banco externo</li>
+        <li>Cadastro e login centralizados no Supabase Auth</li>
         <li>Redirecionamento direto para a tela principal</li>
       </ul>
     </section>
@@ -320,8 +347,13 @@
         throw new Error(data.detail || "Falha ao processar autenticacao.");
       }
 
-      window.ELLA_AUTH.setAuthState({ token: data.token, user: data.user });
+      if (data.status === "pending_confirmation") {
+        return data;
+      }
+
+      window.ELLA_AUTH.setAuthState(window.ELLA_AUTH.buildAuthStateFromResponse(data));
       window.location.href = destino;
+      return data;
     }
 
     formLogin.addEventListener("submit", async (event) => {
@@ -341,11 +373,15 @@
       event.preventDefault();
       setStatus("Criando usuario...", "");
       try {
-        await enviarAuth("/auth/register", {
+        const data = await enviarAuth("/auth/register", {
           nome: document.getElementById("cadastroNome").value.trim(),
           email: document.getElementById("cadastroEmail").value.trim(),
           senha: document.getElementById("cadastroSenha").value,
         });
+        if (data?.status === "pending_confirmation") {
+          ativarAba("login");
+          setStatus(data.message || "Cadastro criado. Confirme seu email para continuar.", "ok");
+        }
       } catch (err) {
         setStatus(err.message, "error");
       }
@@ -365,4 +401,5 @@
     })();
   </script>
 </body>
+
 </html>

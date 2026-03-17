@@ -4,6 +4,7 @@ const inflightGetRequests = new Map();
 let redirectingToLogin = false;
 let sessionValidationPromise = null;
 let sessionValidated = false;
+let sessionRefreshPromise = null;
 
 function getAuthState() {
   try {
@@ -17,17 +18,23 @@ function setAuthState(state) {
   redirectingToLogin = false;
   sessionValidated = false;
   sessionValidationPromise = null;
+  sessionRefreshPromise = null;
   localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(state));
 }
 
 function clearAuthState() {
   sessionValidated = false;
   sessionValidationPromise = null;
+  sessionRefreshPromise = null;
   localStorage.removeItem(AUTH_STORAGE_KEY);
 }
 
 function getAuthToken() {
   return getAuthState()?.token || null;
+}
+
+function getRefreshToken() {
+  return getAuthState()?.refreshToken || null;
 }
 
 function getCurrentUser() {
@@ -53,18 +60,63 @@ function handleUnauthorized() {
   redirectToLogin();
 }
 
-async function apiFetch(pathOrUrl, options = {}) {
-  const headers = new Headers(options.headers || {});
-  const token = getAuthToken();
-  const method = String(options.method || "GET").toUpperCase();
-  const requestUrl = resolveApiUrl(pathOrUrl);
+function isRefreshableRequest(pathOrUrl, options = {}) {
+  if (options.skipAuthRefresh) return false;
 
-  if (token) {
-    headers.set("Authorization", `Bearer ${token}`);
+  const url = resolveApiUrl(pathOrUrl);
+  return !/\/auth\/(login|register|refresh)\b/i.test(url);
+}
+
+function buildAuthStateFromResponse(data) {
+  return {
+    token: data.token,
+    refreshToken: data.refresh_token || null,
+    expiresAt: data.expires_at || null,
+    user: data.user,
+  };
+}
+
+async function refreshSession() {
+  if (sessionRefreshPromise) {
+    return sessionRefreshPromise;
   }
 
-  const requestKey = method === "GET" && !options.body
-    ? `${requestUrl}::${token || "anon"}`
+  const refreshToken = getRefreshToken();
+  if (!refreshToken) {
+    throw new Error("Refresh token ausente.");
+  }
+
+  sessionRefreshPromise = fetch(resolveApiUrl("/auth/refresh"), {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ refresh_token: refreshToken }),
+  })
+    .then(async (response) => {
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.detail || "Nao foi possivel renovar a sessao.");
+      }
+
+      const nextState = buildAuthStateFromResponse(data);
+      setAuthState(nextState);
+      sessionValidated = true;
+      return nextState;
+    })
+    .finally(() => {
+      sessionRefreshPromise = null;
+    });
+
+  return sessionRefreshPromise;
+}
+
+async function apiFetch(pathOrUrl, options = {}) {
+  const { skipAuthRefresh = false, ...requestOptions } = options;
+  const method = String(requestOptions.method || "GET").toUpperCase();
+  const requestUrl = resolveApiUrl(pathOrUrl);
+  const requestKey = method === "GET" && !requestOptions.body
+    ? `${requestUrl}::${getAuthToken() || "anon"}`
     : null;
 
   if (requestKey && inflightGetRequests.has(requestKey)) {
@@ -72,11 +124,22 @@ async function apiFetch(pathOrUrl, options = {}) {
     return cachedResponse.clone();
   }
 
-  const requestPromise = fetch(requestUrl, {
-    ...options,
-    method,
-    headers,
-  });
+  const executeRequest = async (tokenOverride) => {
+    const headers = new Headers(requestOptions.headers || {});
+    const activeToken = tokenOverride || getAuthToken();
+
+    if (activeToken) {
+      headers.set("Authorization", `Bearer ${activeToken}`);
+    }
+
+    return fetch(requestUrl, {
+      ...requestOptions,
+      method,
+      headers,
+    });
+  };
+
+  const requestPromise = executeRequest();
 
   if (requestKey) {
     inflightGetRequests.set(
@@ -87,7 +150,17 @@ async function apiFetch(pathOrUrl, options = {}) {
     );
   }
 
-  const response = await requestPromise;
+  let response = await requestPromise;
+
+  if (response.status === 401 && getAuthToken() && isRefreshableRequest(pathOrUrl, { skipAuthRefresh })) {
+    try {
+      await refreshSession();
+      response = await executeRequest(getAuthToken());
+    } catch {
+      handleUnauthorized();
+      throw new Error("Sessao expirada. Faca login novamente.");
+    }
+  }
 
   if (response.status === 401) {
     handleUnauthorized();
@@ -175,7 +248,7 @@ function requireProtectedPage(loginPath = "index.html") {
         mount();
       }
     })
-    .catch(() => {});
+    .catch(() => { });
 
   return true;
 }
@@ -189,7 +262,12 @@ async function fetchCurrentUser() {
   const data = await response.json();
   const state = getAuthState();
   if (state?.token) {
-    setAuthState({ token: state.token, user: data.user });
+    setAuthState({
+      token: state.token,
+      refreshToken: state.refreshToken || null,
+      expiresAt: state.expiresAt || null,
+      user: data.user,
+    });
   }
   return data.user;
 }
@@ -227,8 +305,16 @@ async function ensureSession() {
 async function logoutUser() {
   try {
     const token = getAuthToken();
-    if (token) {
-      await apiFetch("/auth/logout", { method: "POST" });
+    const refreshToken = getRefreshToken();
+    if (token || refreshToken) {
+      await apiFetch("/auth/logout", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ refresh_token: refreshToken }),
+        skipAuthRefresh: true,
+      });
     }
   } catch (err) {
     console.warn(err);
@@ -244,14 +330,17 @@ window.ELLA_AUTH = {
   API_BASE,
   loginPath: "index.html",
   apiFetch,
+  buildAuthStateFromResponse,
   clearAuthState,
   ensureSession,
   fetchCurrentUser,
   getAuthState,
   getAuthToken,
   getCurrentUser,
+  getRefreshToken,
   isRedirectingToLogin: () => redirectingToLogin,
   logoutUser,
+  refreshSession,
   requireProtectedPage,
   setAuthState,
 };

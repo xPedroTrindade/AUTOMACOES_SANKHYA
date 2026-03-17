@@ -11,11 +11,20 @@ from threading import RLock
 
 from fastapi import Body, Depends, FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
 
-from core.auth import create_session, get_session_user, register_user, authenticate_user, revoke_session
+from core.auth import (
+    AuthConfigurationError,
+    AuthOperationError,
+    authenticate_user,
+    get_session_user,
+    refresh_user_session,
+    register_user,
+    revoke_session,
+)
 from core.automacao.saldoh import extrair_saldo_fap, extrair_saldo_fap_multiplo
 from core.automacao.sankhya import executar_fluxo_completo
 
@@ -57,6 +66,14 @@ class LoginPayload(BaseModel):
     senha: str
 
 
+class RefreshPayload(BaseModel):
+    refresh_token: str
+
+
+class LogoutPayload(BaseModel):
+    refresh_token: str | None = None
+
+
 # ==============================
 # Auth
 # ==============================
@@ -89,7 +106,11 @@ def extract_bearer_token(authorization: str | None) -> str:
 
 def require_auth(authorization: str | None = Header(default=None)) -> dict:
     token = extract_bearer_token(authorization)
-    user = get_session_user(token)
+    try:
+        user = get_session_user(token)
+    except AuthConfigurationError as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
     if not user:
         raise HTTPException(status_code=401, detail="Sessao invalida ou expirada.")
     return user
@@ -98,21 +119,34 @@ def require_auth(authorization: str | None = Header(default=None)) -> dict:
 @app.post("/auth/register")
 def auth_register(payload: RegisterPayload):
     try:
-        user = register_user(payload.nome, payload.email, payload.senha)
-        token = create_session(user)
-        return {"status": "ok", "token": token, "user": user}
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+        response = register_user(payload.nome, payload.email, payload.senha)
+        if response.get("status") == "pending_confirmation":
+            return JSONResponse(status_code=202, content=response)
+        return response
+    except AuthConfigurationError as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+    except AuthOperationError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
 
 
 @app.post("/auth/login")
 def auth_login(payload: LoginPayload):
-    user = authenticate_user(payload.email, payload.senha)
-    if not user:
-        raise HTTPException(status_code=401, detail="Email ou senha invalidos.")
+    try:
+        return authenticate_user(payload.email, payload.senha)
+    except AuthConfigurationError as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+    except AuthOperationError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
 
-    token = create_session(user)
-    return {"status": "ok", "token": token, "user": user}
+
+@app.post("/auth/refresh")
+def auth_refresh(payload: RefreshPayload):
+    try:
+        return refresh_user_session(payload.refresh_token)
+    except AuthConfigurationError as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+    except AuthOperationError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
 
 
 @app.get("/auth/me")
@@ -121,9 +155,16 @@ def auth_me(current_user: dict = Depends(require_auth)):
 
 
 @app.post("/auth/logout")
-def auth_logout(authorization: str | None = Header(default=None), current_user: dict = Depends(require_auth)):
-    token = extract_bearer_token(authorization)
-    revoke_session(token)
+def auth_logout(payload: LogoutPayload | None = Body(default=None), authorization: str | None = Header(default=None)):
+    token = None
+    if authorization:
+        try:
+            token = extract_bearer_token(authorization)
+        except HTTPException:
+            token = None
+
+    refresh_token = payload.refresh_token if payload else None
+    revoke_session(token, refresh_token)
     return {"status": "ok", "message": "Sessao encerrada."}
 
 
