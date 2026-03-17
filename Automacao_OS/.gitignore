@@ -6,3 +6,47 @@ services/email_generator_api/uploads/
 .env
 backend/data/users.json
 backend/data/sessions.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Ambientes virtuais
+venv/
+env/
+.venv/
+.env/
+
+# Variáveis de ambiente / credenciais (IMPORTANTE: nunca versionar!)
+.env
+*.env
+config.ini
+secrets.json
+credentials.json
+
+# IDEs
+.vscode/
+.idea/
+*.sublime-workspace
+
+# Logs
+*.log
+logs/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Arquivos temporários
+*.tmp
+*.bak
+*.swp
