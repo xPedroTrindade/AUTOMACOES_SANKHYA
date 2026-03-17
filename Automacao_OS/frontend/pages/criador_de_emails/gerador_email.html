@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Gerador de E-mails de OS</title>
+  <link rel="icon" href="../../assets/img/favicon.ico" type="image/x-icon">
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f4f6f8;
+      color: #333;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      background: #0f172a;
+      color: white;
+      padding: 20px;
+      z-index: 10;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-top: 10px;
+      color: #fff;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    .container {
+      padding: 30px;
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    input, button {
+      padding: 10px;
+      margin: 6px 0 16px;
+      width: 100%;
+      max-width: 420px;
+      font-size: 14px;
+    }
+
+    button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    button:hover {
+      background: #1e40af;
+    }
+
+    .stats {
+      margin: 20px 0;
+      font-weight: bold;
+    }
+
+    .card {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 30px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-size: 18px;
+      color: #1e293b;
+    }
+
+    .actions {
+      margin-bottom: 10px;
+    }
+
+    .copy-btn {
+      background: #10b981;
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+
+    .copy-btn:hover {
+      background: #059669;
+    }
+
+    pre {
+      background: #f9fafb;
+      padding: 15px;
+      border-radius: 6px;
+      border: 1px solid #e5e7eb;
+      white-space: pre-wrap;
+      font-size: 13px;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>Gerador de E-mails – Ordens de Serviço</h1>
+  <a href="../tela_principal.html" class="back-link">⬅️ Voltar</a>
+</header>
+
+<div class="container">
+
+  <input id="consultor" placeholder="Nome do consultor (assinatura)" />
+  <input type="file" id="file" accept=".xlsx" />
+  <button onclick="processar()">Gerar e-mails</button>
+
+  <div class="stats" id="stats"></div>
+  <div id="resultado"></div>
+
+</div>
+
+<script src="../../assets/js/auth.js"></script>
+  <script>window.ELLA_AUTH.requireProtectedPage("../index.html");</script>
+  <script>
+function extrairSolicitante(texto) {
+  const m = texto.match(/Solicitante:\s*(.+)/i);
+  return m ? m[1].trim() : "";
+}
+
+function extrairDescricao(texto) {
+  const key = "Descrição objetiva da dúvida ou incidente:";
+  const idx = texto.indexOf(key);
+  return idx !== -1 ? texto.substring(idx + key.length).trim() : "";
+}
+
+function copiar(texto) {
+  navigator.clipboard.writeText(texto);
+  alert("E-mail copiado!");
+}
+
+function encontrarLinhaCabecalho(rows) {
+  for (let i = 0; i < rows.length; i++) {
+    const linha = rows[i];
+    if (
+      linha.includes("Nome Parceiro (Parceiro)") &&
+      linha.includes("Núm. da OS") &&
+      linha.includes("Problema (Ordem de Serviço)")
+    ) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+function processar() {
+  const consultor = document.getElementById("consultor").value.trim();
+  const file = document.getElementById("file").files[0];
+
+  if (!consultor || !file) {
+    alert("Informe o nome do consultor e selecione a planilha.");
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    const data = new Uint8Array(e.target.result);
+    const wb = XLSX.read(data, { type: "array" });
+    const sheet = wb.Sheets[wb.SheetNames[0]];
+
+    // Lê como matriz
+    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+
+    // 🔍 encontra linha real de cabeçalho
+    const headerIndex = encontrarLinhaCabecalho(rows);
+
+    if (headerIndex === -1) {
+      alert("Não foi possível localizar o cabeçalho da planilha.");
+      return;
+    }
+
+    const headers = rows[headerIndex];
+    const dataRows = rows.slice(headerIndex + 1);
+
+    // Converte para objetos usando o cabeçalho correto
+    const objetos = dataRows.map(row => {
+      const obj = {};
+      headers.forEach((h, i) => {
+        obj[h] = row[i] ?? "";
+      });
+      return obj;
+    });
+
+    const empresas = {};
+
+    objetos.forEach(r => {
+      const empresa = r["Nome Parceiro (Parceiro)"];
+      const os = r["Núm. da OS"];
+      const problema = r["Problema (Ordem de Serviço)"];
+
+      if (!empresa || !os || !problema) return;
+
+      if (!empresas[empresa]) {
+        empresas[empresa] = {
+          solicitantes: new Set(),
+          itens: []
+        };
+      }
+
+      const solicitante = extrairSolicitante(problema);
+      const descricao = extrairDescricao(problema);
+
+      if (solicitante) empresas[empresa].solicitantes.add(solicitante);
+
+      empresas[empresa].itens.push({ os, descricao });
+    });
+
+    const out = document.getElementById("resultado");
+    const stats = document.getElementById("stats");
+
+    out.innerHTML = "";
+    stats.textContent = `Empresas geradas: ${Object.keys(empresas).length}`;
+
+    Object.entries(empresas).forEach(([empresa, dados]) => {
+      const osList = dados.itens.map(i => i.os).join(" / ");
+      const solicitantes = [...dados.solicitantes].join("; ");
+
+      let corpo = `Bom dia, tudo bem?\n\n`;
+      corpo += `O Service Desk direcionou as Ordens de Serviço abaixo para tratativa da Unidade, pois as demandas fogem do escopo de atuação do suporte.\n\n`;
+      corpo += `Solicitante: ${solicitantes}\n\n`;
+
+      dados.itens.forEach(i => {
+        corpo += `${i.os}\n`;
+        corpo += `Descrição objetiva da dúvida ou incidente:\n`;
+        corpo += `${i.descricao}\n\n`;
+      });
+
+      corpo += `Podemos agendar o levantamento do escopo dessas demandas para análise e definição da negociação comercial?\n\n`;
+      corpo += `⚠️ Importante: Na ausência de retorno em até 5 dias úteis, as OSs serão encerradas como resolvidas no sistema.\n\n`;
+      corpo += `Atenciosamente,\n${consultor}`;
+
+      out.innerHTML += `
+        <div class="card">
+          <h2>${empresa} - OSS DIRECIONADAS PARA UNIDADE (${osList})</h2>
+          <div class="actions">
+            <button class="copy-btn" onclick="copiar(\`${corpo.replace(/`/g, "\\`")}\`)">Copiar e-mail</button>
+          </div>
+          <pre>${corpo}</pre>
+        </div>
+      `;
+    });
+  };
+
+  reader.readAsArrayBuffer(file);
+}
+</script>
+
+
+</body>
+</html>
+

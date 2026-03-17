@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Saldo de Horas – Projetos</title>
+  <link rel="icon" href="../../assets/img/favicon.ico" type="image/x-icon">
+
+    <link rel="stylesheet" href="../../assets/css/style.css" />
+</head>
+
+<body>
+
+    <!-- =========================
+       HEADER
+    ========================== -->
+    <header class="glass">
+
+        <div class="header-left">
+            <a href="../automacao_os.html" style="text-decoration:none; margin-right:12px;" aria-label="Voltar">
+                <button class="btn-secondary">⬅️ Voltar</button>
+            </a>
+
+            <div class="robo-container">
+                <img src="../../assets/img/robo_automacao.png" alt="Robô" class="robo-avatar">
+            </div>
+
+            <div>
+                <h1>Saldo de Horas – FAP</h1>
+                <span>Análise automática de pedidos</span>
+            </div>
+        </div>
+
+    </header>
+
+    <!-- =========================
+       CONSULTA MULTI-SELEÇÃO
+    ========================== -->
+    <section class="glass">
+
+        <div class="consulta-container">
+
+            <div class="multi-select-container">
+
+                <h3>Selecione as empresas</h3>
+
+                <div id="listaEmpresas" class="checkbox-list">
+                    <!-- Preenchido dinamicamente via JS -->
+                </div>
+
+                <div class="multi-buttons">
+                    <button id="btnSelecionarTodas" class="btn-secondary">
+                        ✔ Selecionar Todas
+                    </button>
+
+                    <button id="btnLimpar" class="btn-secondary">
+                        ✖ Limpar
+                    </button>
+
+                    <button id="btnConsultar" class="btn-primary">
+                        🔎 Consultar Selecionadas
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- =========================
+       STATUS / LOADING
+    ========================== -->
+    <section class="glass status-container">
+        <div id="statusConsulta">
+            Aguardando seleção...
+        </div>
+    </section>
+
+    <!-- =========================
+       TABELA RESULTADO
+    ========================== -->
+    <section class="glass table-container">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Cliente</th>
+                    <th>Código</th>
+                    <th>Hrs Alocadas</th>
+                    <th>Hrs Consumidas</th>
+                    <th>Saldo</th>
+                    <th>Tipo Operação</th>
+                    <th>Tipo</th>
+                    <th>Data Negociação</th>
+                </tr>
+            </thead>
+
+            <tbody id="tabelaSaldos">
+                <!-- Conteúdo dinâmico via JS -->
+            </tbody>
+
+        </table>
+
+    </section>
+
+    <script src="../../assets/js/auth.js"></script>
+  <script>window.ELLA_AUTH.requireProtectedPage("../index.html");</script>
+  <script src="../../assets/js/pedidos/pedidos.js"></script>
+
+</body>
+
+</html>

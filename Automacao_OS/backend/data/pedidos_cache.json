@@ -1,0 +1,195 @@
+{
+  "KITOPLASTIC": {
+    "codigo": "5487359",
+    "hrs_alocadas": "300:00",
+    "hrs_consumidas": "157:50",
+    "saldo_horas": "142:10",
+    "tipo_operacao": "114 - FATURADO PELO BP MED",
+    "tipo": "Medição",
+    "data_mais_recente": "09/01/2026",
+    "ultima_atualizacao": "2026-03-02T14:51:55.439328"
+  },
+  "JKC": {
+    "codigo": "5524845",
+    "hrs_alocadas": "90:00",
+    "hrs_consumidas": "71:54",
+    "saldo_horas": "18:06",
+    "tipo_operacao": "114 - FATURADO PELO BP MED",
+    "tipo": "Medição",
+    "data_mais_recente": "09/02/2026",
+    "ultima_atualizacao": "2026-03-02T14:52:24.273586"
+  },
+  "VORTX": {
+    "codigo": "5497807",
+    "hrs_alocadas": "120:00",
+    "hrs_consumidas": "48:30",
+    "saldo_horas": "71:30",
+    "tipo_operacao": "114 - FATURADO PELO BP MED",
+    "tipo": "Medição",
+    "data_mais_recente": "27/01/2026",
+    "ultima_atualizacao": "2026-03-02T14:52:38.227709"
+  },
+  "POLIVISOR": {
+    "codigo": "5531115",
+    "hrs_alocadas": "30:00",
+    "hrs_consumidas": "04:50",
+    "saldo_horas": "25:10",
+    "tipo_operacao": "114 - FATURADO PELO BP MED",
+    "tipo": "Medição",
+    "data_mais_recente": "20/02/2026",
+    "ultima_atualizacao": "2026-03-02T14:52:01.114576"
+  },
+  "BRASIL PARALELO": {
+    "codigo": "5389070",
+    "hrs_alocadas": "340:00",
+    "hrs_consumidas": "94:37",
+    "saldo_horas": "245:23",
+    "tipo_operacao": "114 - FATURADO PELO BP MED",
+    "tipo": "Medição",
+    "data_mais_recente": "19/12/2025",
+    "ultima_atualizacao": "2026-03-02T14:52:06.711373"
+  },
+  "EDITORA ABRIL": {
+    "codigo": "5297365",
+    "hrs_alocadas": "480:00",
+    "hrs_consumidas": "152:16",
+    "saldo_horas": "327:44",
+    "tipo_operacao": "117 - FATURADO PELO BP EMP",
+    "tipo": "Empreito",
+    "data_mais_recente": "25/09/2025",
+    "ultima_atualizacao": "2026-03-02T14:52:12.325275"
+  },
+  "ND BOMBAS": {
+    "codigo": "5525596",
+    "hrs_alocadas": "200:00",
+    "hrs_consumidas": "52:47",
+    "saldo_horas": "147:13",
+    "tipo_operacao": "114 - FATURADO PELO BP MED",
+    "tipo": "Medição",
+    "data_mais_recente": "10/02/2026",
+    "ultima_atualizacao": "2026-03-02T14:52:18.392945"
+  },
+  "WARELINE": {
+    "codigo": "5405279",
+    "hrs_alocadas": "50:00",
+    "hrs_consumidas": "26:44",
+    "saldo_horas": "23:16",
+    "tipo_operacao": "114 - FATURADO PELO BP MED",
+    "tipo": "Medição",
+    "data_mais_recente": "02/12/2025",
+    "ultima_atualizacao": "2026-03-02T14:52:31.689399"
+  },
+  "HIDROGAS": {
+    "codigo": "5389097",
+    "hrs_alocadas": "77:00",
+    "hrs_consumidas": "76:06",
+    "saldo_horas": "00:54",
+    "tipo_operacao": "114 - FATURADO PELO BP MED",
+    "tipo": "Medição",
+    "data_mais_recente": "24/11/2025",
+    "ultima_atualizacao": "2026-03-02T14:52:44.187764"
+  },
+  "TURBIMAQ": {
+    "codigo": "5531113",
+    "hrs_alocadas": "60:00",
+    "hrs_consumidas": "05:00",
+    "saldo_horas": "55:00",
+    "tipo_operacao": "114 - FATURADO PELO BP MED",
+    "tipo": "Medição",
+    "data_mais_recente": "20/02/2026",
+    "ultima_atualizacao": "2026-03-02T14:52:49.946358"
+  },
+  "INDMED": {
+    "codigo": "5457310",
+    "hrs_alocadas": "150:00",
+    "hrs_consumidas": "46:57",
+    "saldo_horas": "103:03",
+    "tipo_operacao": "114 - FATURADO PELO BP MED",
+    "tipo": "Medição",
+    "data_mais_recente": "17/12/2025",
+    "ultima_atualizacao": "2026-03-02T14:52:56.769533"
+  },
+  "BETTA": {
+    "codigo": "5450444",
+    "hrs_alocadas": "50:00",
+    "hrs_consumidas": "10:50",
+    "saldo_horas": "39:10",
+    "tipo_operacao": "114 - FATURADO PELO BP MED",
+    "tipo": "Medição",
+    "data_mais_recente": "05/12/2025",
+    "ultima_atualizacao": "2026-03-02T14:53:02.813275"
+  },
+  "DJ FORNOS": {
+    "codigo": "5452476",
+    "hrs_alocadas": "24:00",
+    "hrs_consumidas": "23:40",
+    "saldo_horas": "00:20",
+    "tipo_operacao": "117 - FATURADO PELO BP EMP",
+    "tipo": "Empreito",
+    "data_mais_recente": "09/12/2025",
+    "ultima_atualizacao": "2026-03-02T14:53:08.574578"
+  },
+  "AUDACCI": {
+    "codigo": "5497790",
+    "hrs_alocadas": "50:00",
+    "hrs_consumidas": "09:20",
+    "saldo_horas": "40:40",
+    "tipo_operacao": "114 - FATURADO PELO BP MED",
+    "tipo": "Medição",
+    "data_mais_recente": "27/01/2026",
+    "ultima_atualizacao": "2026-03-02T14:53:21.737175"
+  },
+  "NCA": {
+    "codigo": "5497749",
+    "hrs_alocadas": "24:00",
+    "hrs_consumidas": "16:04",
+    "saldo_horas": "07:56",
+    "tipo_operacao": "117 - FATURADO PELO BP EMP",
+    "tipo": "Empreito",
+    "data_mais_recente": "26/01/2026",
+    "ultima_atualizacao": "2026-03-02T14:53:14.534349"
+  },
+  "DINOXX": {
+    "codigo": "5456410",
+    "hrs_alocadas": "20:00",
+    "hrs_consumidas": "10:50",
+    "saldo_horas": "09:10",
+    "tipo_operacao": "114 - FATURADO PELO BP MED",
+    "tipo": "Medição",
+    "data_mais_recente": "17/12/2025",
+    "ultima_atualizacao": "2026-03-02T14:53:27.845354"
+  },
+  "ALIMENTAMAX": {
+    "codigo": "5160987",
+    "hrs_alocadas": "100:00",
+    "hrs_consumidas": "55:29",
+    "saldo_horas": "44:31",
+    "tipo_operacao": "117 - FATURADO PELO BP EMP",
+    "tipo": "Empreito",
+    "data_mais_recente": "13/05/2025",
+    "ultima_atualizacao": "2026-03-02T14:53:33.878989"
+  },
+  "joao": {
+    "erro": "Page.goto: Protocol error (Page.navigate): Cannot navigate to invalid URL\nCall log:\n  - navigating to \"joao.com\", waiting until \"load\"\n"
+  },
+  "TDF": {
+    "codigo": "5380714",
+    "hrs_alocadas": "232:00",
+    "hrs_consumidas": "20:08",
+    "saldo_horas": "211:52",
+    "tipo_operacao": "114 - FATURADO PELO BP MED",
+    "tipo": "Medição",
+    "data_mais_recente": "07/11/2025",
+    "ultima_atualizacao": "2026-03-02T14:53:39.866851"
+  },
+  "WHIRLPOOL": {
+    "codigo": "5528117",
+    "hrs_alocadas": "600:00",
+    "hrs_consumidas": "149:12",
+    "saldo_horas": "450:48",
+    "tipo_operacao": "117 - FATURADO PELO BP EMP",
+    "tipo": "Empreito",
+    "data_mais_recente": "12/02/2026",
+    "ultima_atualizacao": "2026-03-02T14:53:47.591775"
+  }
+}

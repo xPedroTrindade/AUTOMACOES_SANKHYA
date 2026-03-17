@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Painel Administrativo</title>
+  <link rel="icon" href="../assets/img/favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+
+<header class="glass">
+  <div class="header-left">
+    <a href="automacao_os.html" style="text-decoration:none;">
+      <button class="btn-secondary">⬅️ Voltar</button>
+    </a>
+    <h1>⚙️ Painel Administrativo – Configuração de Projetos</h1>
+  </div>
+</header>
+
+<!-- ============================= -->
+<!-- 1️⃣ CADASTRO -->
+<!-- ============================= -->
+
+<section class="glass">
+  <h2>🔹 Cadastrar / Atualizar Empresa</h2>
+
+  <div class="actions">
+    <input id="empresa"   placeholder="Empresa (ex: KITOPLASTIC)" />
+    <input id="urlEtapas" placeholder="https://experience.sankhya.com.br/projeto/XXXX?screen=etapas" style="width:420px" />
+    <button class="btn-primary" onclick="salvarCliente()">💾 Salvar</button>
+  </div>
+</section>
+
+<!-- ============================= -->
+<!-- 2️⃣ LISTAGEM -->
+<!-- ============================= -->
+
+<section class="glass">
+  <h2>📋 Empresas Configuradas</h2>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Empresa</th>
+          <th>Link Etapas</th>
+          <th>Link Pedidos</th>
+          <th>Status</th>
+          <th>Ação</th>
+        </tr>
+      </thead>
+      <tbody id="listaClientes"></tbody>
+    </table>
+  </div>
+</section>
+
+<script src="../assets/js/auth.js"></script>
+  <script>window.ELLA_AUTH.requireProtectedPage("index.html");</script>
+  <script src="../assets/js/admin.js"></script>
+
+</body>
+</html>

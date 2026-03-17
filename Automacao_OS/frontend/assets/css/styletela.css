@@ -1,0 +1,195 @@
+/* =========================
+   VARIÁVEIS
+========================= */
+:root {
+  --green-primary:  #2e7d32;
+  --green-mid:      #43a047;
+  --green-light:    #e8f5e9;
+  --green-accent:   #00c853;
+  --green-muted:    #a5d6a7;
+
+  --bg:             #f5f7f5;
+  --surface:        #ffffff;
+  --surface-alt:    #f0f4f0;
+  --border:         #d8e8d8;
+
+  --text-primary:   #1a2e1a;
+  --text-secondary: #4a6b4a;
+  --text-muted:     #7a9b7a;
+
+  --shadow-sm: 0 1px 4px rgba(46,125,50,0.07);
+  --shadow-md: 0 4px 18px rgba(46,125,50,0.11);
+  --shadow-lg: 0 8px 36px rgba(46,125,50,0.14);
+
+  --radius-md: 14px;
+  --radius-lg: 20px;
+
+  --font: 'Segoe UI', 'Helvetica Neue', sans-serif;
+}
+
+/* =========================
+   RESET & BODY
+========================= */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font);
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text-primary);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* =========================
+   CONTAINER PRINCIPAL
+========================= */
+.home-container {
+  width: 100%;
+  max-width: 1100px;
+  padding: 56px 24px;
+  text-align: center;
+}
+
+/* =========================
+   TIPOGRAFIA DO CABEÇALHO
+========================= */
+.home-title {
+  font-size: 2.6rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--green-primary);
+  letter-spacing: -0.5px;
+}
+
+.home-subtitle {
+  font-size: 1.05rem;
+  color: var(--text-muted);
+  margin-top: 10px;
+  margin-bottom: 52px;
+  font-weight: 400;
+}
+
+/* Linha decorativa abaixo do título */
+.home-title::after {
+  content: '';
+  display: block;
+  width: 48px;
+  height: 3px;
+  background: var(--green-accent);
+  border-radius: 2px;
+  margin: 14px auto 0;
+}
+
+/* =========================
+   GRID DE CARTÕES
+========================= */
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 22px;
+  justify-content: center;
+}
+
+/* =========================
+   CARTÃO
+========================= */
+.home-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 36px 28px;
+  text-decoration: none;
+  color: var(--text-primary);
+  transition: all 0.22s ease;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Faixa verde sutil no topo do card */
+.home-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--green-primary), var(--green-accent));
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.home-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--green-muted);
+  box-shadow: var(--shadow-lg);
+}
+
+.home-card:hover::before {
+  opacity: 1;
+}
+
+/* Ícone */
+.home-card span {
+  font-size: 3rem;
+  margin-bottom: 18px;
+  display: block;
+  animation: flutuar 3s ease-in-out infinite;
+}
+
+/* Título do Cartão */
+.home-card h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0 0 8px;
+  color: var(--text-primary);
+  transition: color 0.2s ease;
+}
+
+.home-card:hover h2 {
+  color: var(--green-primary);
+}
+
+/* Descrição */
+.home-card p {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+  margin: 0;
+}
+
+/* =========================
+   ANIMAÇÃO
+========================= */
+@keyframes flutuar {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-7px); }
+}
+
+/* =========================
+   RESPONSIVIDADE
+========================= */
+@media (max-width: 768px) {
+  .home-title {
+    font-size: 1.9rem;
+  }
+
+  .home-container {
+    padding: 32px 16px;
+  }
+
+  .home-card {
+    padding: 28px 20px;
+  }
+}

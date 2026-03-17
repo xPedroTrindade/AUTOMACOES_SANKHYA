@@ -1,0 +1,8 @@
+﻿backend/google_credentials.json
+backend/data/google_credentials.json
+backend/runtime/
+services/email_generator_api/node_modules/
+services/email_generator_api/uploads/
+.env
+backend/data/users.json
+backend/data/sessions.json

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Controle de OS – Sankhya Experience</title>
+  <link rel="icon" href="../assets/img/favicon.ico" type="image/x-icon">
+
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+
+  <!-- =========================
+       HEADER FUTURISTA
+  ========================== -->
+  <header class="glass">
+
+    <div class="header-left">
+      <a href="tela_principal.html" style="text-decoration:none; margin-right:12px;" aria-label="Voltar">
+        <button class="btn-secondary">⬅️ Voltar</button>
+      </a>
+
+      <div class="robo-container">
+        <img src="../assets/img/robo_automacao.png" alt="Robô Automação" class="robo-avatar">
+      </div>
+
+      <div>
+        <h1>Controle de OS Consultor</h1>
+        <span id="abaAtiva">Aba ativa: 022026</span>
+        <div id="botoesAbas" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;"></div>
+      </div>
+    </div>
+
+    <div>
+      <a href="admin.html" style="text-decoration:none;">
+        <button class="btn-secondary">⚙️ Painel Administrativo</button>
+      </a>
+    </div>
+
+  </header>
+
+  <!-- =========================
+       AÇÕES
+  ========================== -->
+  <section class="actions glass">
+    <button id="btnExecutar" class="btn-primary">
+      🚀 Verificar OS pendentes 
+    </button>
+  </section>
+
+
+
+  <!-- =========================
+       TABELA
+  ========================== -->
+  <section class="table-container glass">
+    <table>
+      <thead>
+        <tr id="headerColunas"></tr>
+      </thead>
+
+      <tbody id="tabelaOS"></tbody>
+    </table>
+  </section>
+
+  <!-- =========================
+       SCRIPT
+  ========================== -->
+  <script src="../assets/js/script.js"></script>
+
+</body>
+</html>

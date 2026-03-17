@@ -1,0 +1,511 @@
+/* =========================
+   VARIÁVEIS & BASE
+========================= */
+
+:root {
+  --green-primary: #2e7d32;
+  --green-mid:     #43a047;
+  --green-light:   #e8f5e9;
+  --green-accent:  #00c853;
+  --green-muted:   #a5d6a7;
+
+  --bg:            #f5f7f5;
+  --surface:       #ffffff;
+  --surface-alt:   #f0f4f0;
+  --border:        #d8e8d8;
+
+  --text-primary:  #1a2e1a;
+  --text-secondary:#4a6b4a;
+  --text-muted:    #7a9b7a;
+
+  --shadow-sm:  0 1px 3px rgba(46,125,50,0.08);
+  --shadow-md:  0 4px 16px rgba(46,125,50,0.10);
+  --shadow-lg:  0 8px 32px rgba(46,125,50,0.13);
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+
+  --font: 'Segoe UI', 'Helvetica Neue', sans-serif;
+}
+
+/* =========================
+   RESET & BODY
+========================= */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font);
+  margin: 0;
+  padding: 24px;
+  background: var(--bg);
+  color: var(--text-primary);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* =========================
+   CARD / SURFACE (substitui .glass)
+========================= */
+
+.glass {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.2s ease;
+}
+
+.glass:hover {
+  box-shadow: var(--shadow-md);
+}
+
+/* =========================
+   HEADER
+========================= */
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--green-primary);
+  letter-spacing: -0.3px;
+}
+
+#abaAtiva {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* =========================
+   ROBÔ AVATAR
+========================= */
+
+.robo-container {
+  width: 52px;
+  height: 52px;
+}
+
+.robo-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 2px solid var(--green-muted);
+  box-shadow: 0 0 0 4px var(--green-light);
+  animation: flutuar 3s ease-in-out infinite;
+}
+
+@keyframes flutuar {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-4px); }
+}
+
+/* =========================
+   BOTÕES
+========================= */
+
+button {
+  padding: 7px 14px;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 13px;
+  font-family: var(--font);
+  font-weight: 500;
+  transition: all 0.18s ease;
+}
+
+.btn-primary {
+  background: var(--green-primary);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(46,125,50,0.25);
+}
+
+.btn-primary:hover {
+  background: var(--green-mid);
+  box-shadow: 0 4px 14px rgba(46,125,50,0.35);
+  transform: translateY(-1px);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-secondary {
+  background: var(--surface-alt);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+
+.btn-secondary:hover {
+  background: var(--green-light);
+  color: var(--green-primary);
+  border-color: var(--green-muted);
+}
+
+/* =========================
+   CHECKBOX
+========================= */
+
+input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+  accent-color: var(--green-primary);
+  border-radius: 3px;
+}
+
+/* =========================
+   TABELA
+========================= */
+
+.table-container {
+  position: relative;
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+}
+
+table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  color: var(--text-primary);
+  table-layout: auto;
+  background: var(--surface);
+}
+
+thead {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--surface-alt);
+}
+
+thead tr {
+  border-bottom: 2px solid var(--border);
+}
+
+th, td {
+  padding: 10px 13px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+  min-width: 110px;
+}
+
+th {
+  color: var(--green-primary);
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  white-space: nowrap;
+}
+
+/* Coluna Tarefa */
+td:nth-child(5),
+th:nth-child(5) {
+  white-space: normal;
+  min-width: 200px;
+  max-width: 340px;
+  word-break: break-word;
+  line-height: 1.45;
+}
+
+/* Status */
+td:nth-child(6),
+th:nth-child(6) {
+  min-width: 150px;
+}
+
+/* Checkbox */
+td:first-child,
+th:first-child {
+  min-width: 40px;
+  width: 40px;
+  text-align: center;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+tbody tr:hover {
+  background: var(--green-light);
+  transition: background 0.15s ease;
+}
+
+/* Scroll horizontal */
+.table-container::-webkit-scrollbar {
+  height: 5px;
+}
+
+.table-container::-webkit-scrollbar-track {
+  background: var(--surface-alt);
+}
+
+.table-container::-webkit-scrollbar-thumb {
+  background: var(--green-muted);
+  border-radius: 4px;
+}
+
+/* =========================
+   STATUS BADGE
+========================= */
+
+.status-badge {
+  padding: 3px 9px;
+  border-radius: var(--radius-xl);
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-block;
+  letter-spacing: 0.2px;
+}
+
+.status-pendente {
+  background: #fff8e1;
+  color: #f57c00;
+  border: 1px solid #ffe082;
+}
+
+.status-lancada {
+  background: var(--green-light);
+  color: var(--green-primary);
+  border: 1px solid var(--green-muted);
+}
+
+.status-erro {
+  background: #fce4ec;
+  color: #c62828;
+  border: 1px solid #ef9a9a;
+}
+
+/* =========================
+   RESPONSIVIDADE
+========================= */
+
+@media (max-width: 1100px) {
+  table    { font-size: 12px; }
+  th, td   { padding: 8px 10px; }
+  h1       { font-size: 17px; }
+}
+
+@media (max-width: 700px) {
+  body     { padding: 12px; }
+  .glass   { padding: 12px 14px; }
+  table    { font-size: 11px; }
+}
+
+/* =========================
+   BOTÃO FILTRO
+========================= */
+
+.btnFiltro {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 2px 7px;
+  font-size: 11px;
+  cursor: pointer;
+  color: var(--green-primary);
+  font-family: var(--font);
+  transition: all 0.15s ease;
+}
+
+.btnFiltro:hover {
+  background: var(--green-light);
+  border-color: var(--green-muted);
+}
+
+/* =========================
+   MENU FILTRO
+========================= */
+
+.menuFiltro {
+  min-width: 220px;
+  max-width: 300px;
+  max-height: 320px;
+  overflow: hidden;
+  padding: 14px;
+  border-radius: var(--radius-md);
+
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  animation: aparecerFiltro 0.15s ease;
+}
+
+@keyframes aparecerFiltro {
+  from { opacity: 0; transform: translateY(-5px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.menuTitulo {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--green-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.menuLista {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 180px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.menuLista::-webkit-scrollbar       { width: 4px; }
+.menuLista::-webkit-scrollbar-thumb { background: var(--green-muted); border-radius: 4px; }
+
+.menuLista label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 5px 7px;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  transition: background 0.15s ease;
+}
+
+.menuLista label:hover {
+  background: var(--green-light);
+  color: var(--text-primary);
+}
+
+.menuAcoes {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+.menuAcoes button {
+  flex: 1;
+  font-size: 12px;
+  padding: 6px;
+}
+
+/* =========================
+   BOTÕES DE ABAS
+========================= */
+
+#botoesAbas {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+#botoesAbas button {
+  font-size: 11px;
+  padding: 5px 14px;
+  border-radius: var(--radius-xl);
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+#botoesAbas .btn-primary {
+  background: var(--green-primary);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(46,125,50,0.2);
+}
+
+#botoesAbas .btn-secondary {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+#botoesAbas .btn-secondary:hover {
+  background: var(--green-light);
+  color: var(--green-primary);
+  border-color: var(--green-muted);
+}
+
+/* =========================
+   SKELETON LOADING
+========================= */
+
+.skeleton {
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--surface-alt) 25%,
+    var(--green-light) 50%,
+    var(--surface-alt) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.skeleton-th    { height: 12px; width: 75%; }
+.skeleton-cell  { height: 12px; width: 85%; }
+.skeleton-check { height: 14px; width: 14px; margin: 0 auto; border-radius: 3px; }
+
+.skeleton-row td { opacity: 0.7; }
+
+/* =========================
+   LINKS DA TABELA
+========================= */
+
+.table-container a {
+  color: var(--green-primary);
+  text-decoration: none;
+  font-size: 12px;
+  display: inline-block;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--green-muted);
+  transition: all 0.15s ease;
+}
+
+.table-container a:hover {
+  color: var(--green-mid);
+  border-bottom-color: var(--green-primary);
+}

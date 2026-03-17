@@ -1,0 +1,703 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ELLA OS - Dashboard</title>
+  <link rel="icon" href="../assets/img/favicon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      --green-dark:    #1b5e20;
+      --green-primary: #2e7d32;
+      --green-mid:     #43a047;
+      --green-light:   #e8f5e9;
+      --green-accent:  #00c853;
+      --green-muted:   #a5d6a7;
+      --bg:            #f4f6f4;
+      --surface:       #ffffff;
+      --border:        #dce8dc;
+      --text-primary:  #1a2e1a;
+      --text-secondary:#4a6b4a;
+      --text-muted:    #8aa88a;
+      --sidebar-w:     230px;
+      --amber:         #f57c00;
+      --amber-light:   #fff3e0;
+      --red:           #c62828;
+      --red-light:     #fce4ec;
+      --blue:          #1565c0;
+      --blue-light:    #e3f2fd;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+      --font: 'DM Sans', sans-serif;
+      --mono: 'DM Mono', monospace;
+      --radius: 12px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text-primary);
+      display: flex;
+      min-height: 100vh;
+      font-size: 14px;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0;
+      height: 100vh;
+      z-index: 100;
+      box-shadow: var(--shadow-md);
+    }
+
+    .sidebar-logo {
+      padding: 22px 20px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sidebar-logo img {
+      width: 34px; height: 34px;
+      border-radius: 8px; object-fit: cover;
+    }
+
+    .sidebar-logo-text strong {
+      display: block;
+      font-size: 15px; font-weight: 700;
+      color: var(--green-primary); letter-spacing: -0.3px;
+    }
+
+    .sidebar-logo-text span {
+      font-size: 10px; color: var(--text-muted); letter-spacing: 0.3px;
+    }
+
+    #ellaAuthSidebarSlot {
+      margin-top: 12px;
+      width: 100%;
+    }
+
+    .sidebar-nav {
+      flex: 1; padding: 14px 10px;
+      display: flex; flex-direction: column; gap: 2px;
+      overflow-y: auto;
+    }
+
+    .nav-label {
+      font-size: 10px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 1px;
+      color: var(--text-muted); padding: 10px 10px 4px;
+    }
+
+    .nav-item {
+      display: flex; align-items: center; gap: 9px;
+      padding: 9px 12px; border-radius: 8px;
+      text-decoration: none; color: var(--text-secondary);
+      font-size: 13px; font-weight: 500;
+      transition: all 0.15s ease;
+    }
+
+    .nav-item:hover    { background: var(--green-light); color: var(--green-primary); }
+    .nav-item.active   { background: var(--green-light); color: var(--green-primary); font-weight: 600; }
+
+    .nav-icon { font-size: 15px; width: 20px; text-align: center; flex-shrink: 0; }
+
+    .nav-badge {
+      margin-left: auto;
+      background: var(--amber); color: #fff;
+      font-size: 10px; font-weight: 700;
+      padding: 1px 6px; border-radius: 10px;
+      font-family: var(--mono);
+    }
+
+    .sidebar-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      font-size: 11px; color: var(--text-muted);
+    }
+
+    /* MAIN */
+    .main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; }
+
+    .topbar {
+      height: 60px; background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center;
+      justify-content: space-between;
+      padding: 0 28px; position: sticky; top: 0; z-index: 50;
+    }
+
+    .topbar-left h2 { font-size: 16px; font-weight: 600; }
+    .topbar-left span { font-size: 12px; color: var(--text-muted); display: block; }
+
+    .topbar-date {
+      font-size: 12px; color: var(--text-muted);
+      font-family: var(--mono);
+      background: var(--bg); padding: 5px 10px;
+      border-radius: 6px; border: 1px solid var(--border);
+    }
+
+    /* CONTENT */
+    .content { flex: 1; padding: 28px; display: flex; flex-direction: column; gap: 22px; }
+
+    /* KPIs */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px;
+      display: flex; flex-direction: column; gap: 10px;
+      box-shadow: var(--shadow-sm);
+      animation: fadeUp 0.4s ease both;
+    }
+
+    .kpi-card:nth-child(1) { animation-delay:.05s }
+    .kpi-card:nth-child(2) { animation-delay:.10s }
+    .kpi-card:nth-child(3) { animation-delay:.15s }
+    .kpi-card:nth-child(4) { animation-delay:.20s }
+
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(12px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    .kpi-header { display:flex; align-items:center; justify-content:space-between; }
+
+    .kpi-label {
+      font-size:11px; font-weight:600;
+      text-transform:uppercase; letter-spacing:.6px; color:var(--text-muted);
+    }
+
+    .kpi-icon {
+      width:34px; height:34px; border-radius:8px;
+      display:flex; align-items:center; justify-content:center; font-size:16px;
+    }
+
+    .kpi-icon.amber { background:var(--amber-light); }
+    .kpi-icon.green { background:var(--green-light); }
+    .kpi-icon.red   { background:var(--red-light); }
+    .kpi-icon.blue  { background:var(--blue-light); }
+
+    .kpi-value { font-size:30px; font-weight:700; letter-spacing:-1px; line-height:1; font-family:var(--mono); }
+    .kpi-value.amber { color:var(--amber); }
+    .kpi-value.green { color:var(--green-primary); }
+    .kpi-value.red   { color:var(--red); }
+    .kpi-value.blue  { color:var(--blue); }
+
+    .kpi-sub { font-size:11px; color:var(--text-muted); }
+
+    /* CHARTS ROW */
+    .charts-row {
+      display:grid; grid-template-columns:1fr 1fr; gap:16px;
+      animation: fadeUp 0.4s ease 0.25s both;
+    }
+
+    .chart-card {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:var(--radius); padding:22px; box-shadow:var(--shadow-sm);
+    }
+
+    .chart-title { font-size:13px; font-weight:600; margin-bottom:3px; }
+    .chart-sub   { font-size:11px; color:var(--text-muted); margin-bottom:16px; }
+    .chart-wrap  { position:relative; height:220px; }
+
+    /* TABELA */
+    .table-card {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:var(--radius); box-shadow:var(--shadow-sm); overflow:hidden;
+      animation: fadeUp 0.4s ease 0.35s both;
+    }
+
+    .table-card-header {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:16px 22px 14px; border-bottom:1px solid var(--border);
+    }
+
+    .table-card-header h3 { font-size:13px; font-weight:600; }
+    .table-card-header a  { font-size:12px; color:var(--green-primary); text-decoration:none; font-weight:500; }
+    .table-card-header a:hover { text-decoration:underline; }
+
+    table.dash-table { width:100%; border-collapse:collapse; font-size:12px; }
+
+    .dash-table th {
+      text-align:left; padding:9px 16px;
+      font-size:10px; font-weight:600; text-transform:uppercase;
+      letter-spacing:.6px; color:var(--text-muted);
+      background:var(--bg); border-bottom:1px solid var(--border);
+    }
+
+    .dash-table td { padding:10px 16px; border-bottom:1px solid var(--border); color:var(--text-secondary); }
+    .dash-table tbody tr:last-child td { border-bottom:none; }
+    .dash-table tbody tr:hover { background:var(--green-light); transition:.15s; }
+
+    .badge { display:inline-block; padding:2px 8px; border-radius:20px; font-size:10px; font-weight:600; }
+    .badge-pending { background:var(--amber-light); color:var(--amber); border:1px solid #ffe082; }
+
+    /* LOADING */
+    .loading-state {
+      display:flex; flex-direction:column; align-items:center;
+      justify-content:center; padding:36px; color:var(--text-muted); gap:10px;
+    }
+
+    .spinner {
+      width:26px; height:26px;
+      border:3px solid var(--border); border-top-color:var(--green-primary);
+      border-radius:50%; animation:spin .8s linear infinite;
+    }
+
+    @keyframes spin { to { transform:rotate(360deg); } }
+
+    @media (max-width:1100px) { .kpi-grid { grid-template-columns:repeat(2,1fr); } }
+    @media (max-width:800px)  {
+      .sidebar { display:none; } .main { margin-left:0; }
+      .charts-row { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <img src="../assets/img/robo_automacao.png" alt="ELLA">
+      <div class="sidebar-logo-text">
+        <strong>ELLA OS</strong>
+        <span>Sankhya Bandeirantes
+        </span>
+        <div id="ellaAuthSidebarSlot"></div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-label">Principal</div>
+      <a href="tela_principal.html" class="nav-item active">
+        <span class="nav-icon">&#x1F3E0;</span> Dashboard
+      </a>
+
+      <div class="nav-label">Ferramentas</div>
+      <a href="automacao_os.html" class="nav-item">
+        <span class="nav-icon">&#x1F916;</span> Automa&ccedil;&atilde;o de OS
+        <span class="nav-badge" id="badgePendentes"></span>
+      </a>
+      <a href="criador_de_emails/gerador_email.html" class="nav-item">
+        <span class="nav-icon">&#x1F4E7;</span> Gerador de Email OS
+      </a>
+      <a href="status_report.html" class="nav-item">
+        <span class="nav-icon">&#x1F4CA;</span> Status Report
+      </a>
+      <a href="analisador_os_Hrs.html" class="nav-item">
+        <span class="nav-icon">&#x23F1;&#xFE0F;</span> An&aacute;lise de Horas
+      </a>
+      <a href="pedidos/pedidos.html" class="nav-item">
+        <span class="nav-icon">&#x1F50E;</span> Saldo de Horas
+      </a>
+      <a href="status_os_consultor.html" class="nav-item">
+        <span class="nav-icon">&#x1F4CA;</span> Status OS / consultor
+      </a>
+
+      <div class="nav-label">Sistema</div>
+      <a href="admin.html" class="nav-item">
+        <span class="nav-icon">&#x2699;&#xFE0F;</span> Painel Admin
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">v1.0 - Sankhya Experience</div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h2>Dashboard</h2>
+        <span>Vis&atilde;o geral das ordens de servi&ccedil;o</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <select id="seletorAba" style="
+          font-family:var(--mono);font-size:12px;color:var(--text-secondary);
+          background:var(--bg);padding:5px 10px;border-radius:6px;
+          border:1px solid var(--border);cursor:pointer;outline:none;">
+          <option value="">Carregando...</option>
+        </select>
+        <div class="topbar-date" id="dataHoje">-</div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Pendentes hoje</span>
+            <div class="kpi-icon amber">&#x23F3;</div>
+          </div>
+          <div class="kpi-value amber" id="kpiPendentesHoje">-</div>
+          <div class="kpi-sub">OS com status Pendente na data atual</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Total pendentes</span>
+            <div class="kpi-icon amber">&#x1F4CB;</div>
+          </div>
+          <div class="kpi-value amber" id="kpiTotalPendentes">-</div>
+          <div class="kpi-sub">Todas as OS ainda n&atilde;o lan&ccedil;adas</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Lan&ccedil;adas</span>
+            <div class="kpi-icon green">&#x2705;</div>
+          </div>
+          <div class="kpi-value green" id="kpiLancadas">-</div>
+          <div class="kpi-sub">OS com status Lan&ccedil;ada ou Apontada</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Com erro</span>
+            <div class="kpi-icon red">&#x26A0;&#xFE0F;</div>
+          </div>
+          <div class="kpi-value red" id="kpiErros">-</div>
+          <div class="kpi-sub">OS que falharam no lan&ccedil;amento</div>
+        </div>
+      </div>
+
+      <!-- Graficos -->
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-title">Pendentes por data</div>
+          <div class="chart-sub">Quantidade de OS pendentes agrupadas por data</div>
+          <div class="chart-wrap">
+            <canvas id="chartPorData" style="display:none"></canvas>
+            <div class="loading-state" id="loadingChart1"><div class="spinner"></div><span>Carregando...</span></div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Pendentes por executante</div>
+          <div class="chart-sub">Distribui&ccedil;&atilde;o das OS pendentes por pessoa</div>
+          <div class="chart-wrap">
+            <canvas id="chartPorExecutante" style="display:none"></canvas>
+            <div class="loading-state" id="loadingChart2"><div class="spinner"></div><span>Carregando...</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabela pendentes hoje -->
+      <div class="table-card">
+        <div class="table-card-header">
+          <h3>&#x23F3; OS pendentes hoje</h3>
+          <a href="automacao_os.html">Ver todas &#x2192;</a>
+        </div>
+        <div id="tabelaPendentesHoje">
+          <div class="loading-state"><div class="spinner"></div><span>Carregando...</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="../assets/js/auth.js"></script>
+  <script>window.ELLA_AUTH.requireProtectedPage("index.html");</script>
+  <script>
+    // Data no topbar
+    const hoje = new Date();
+    document.getElementById("dataHoje").textContent =
+      hoje.toLocaleDateString("pt-BR", { weekday:"short", day:"2-digit", month:"short", year:"numeric" });
+
+    const hojeStr = hoje.toLocaleDateString("pt-BR"); // DD/MM/YYYY
+
+    function parseData(str) {
+      if (!str) return null;
+      if (str.includes("/")) {
+        const [d,m,y] = str.split("/").map(Number);
+        return new Date(y, m-1, d);
+      }
+      const [y,m,d] = str.split("-").map(Number);
+      return new Date(y, m-1, d);
+    }
+
+    function fmtData(d) {
+      return d.toLocaleDateString("pt-BR", { day:"2-digit", month:"2-digit" });
+    }
+
+    const statusPendente = s => String(s || "").trim().toLowerCase() === "pendente";
+    const statusLancada = s => {
+      const v = String(s || "").trim().toLowerCase();
+      return /lan.*ada/.test(v) || v.includes("apontada");
+    };
+    const statusErro = s => String(s || "").trim().toLowerCase() === "erro";
+
+        const GREEN_PAL = ["#2e7d32","#43a047","#66bb6a","#a5d6a7","#1b5e20","#388e3c","#81c784","#00c853","#c8e6c9","#b9f6ca"];
+
+    function mostrarErroDashboard(msg) {
+      document.getElementById("kpiPendentesHoje").textContent = "-";
+      document.getElementById("kpiTotalPendentes").textContent = "-";
+      document.getElementById("kpiLancadas").textContent = "-";
+      document.getElementById("kpiErros").textContent = "-";
+      document.getElementById("badgePendentes").textContent = "";
+
+      const c1 = document.getElementById("chartPorData");
+      const c2 = document.getElementById("chartPorExecutante");
+      c1.style.display = "none";
+      c2.style.display = "none";
+
+      document.getElementById("loadingChart1").style.display = "flex";
+      document.getElementById("loadingChart1").innerHTML = `<span>${msg}</span>`;
+      document.getElementById("loadingChart2").style.display = "flex";
+      document.getElementById("loadingChart2").innerHTML = `<span>${msg}</span>`;
+
+      document.getElementById("tabelaPendentesHoje").innerHTML = `
+        <div class="loading-state"><span>${msg}</span></div>
+      `;
+    }
+    function montar(dados) {
+      const pendentes     = dados.filter(l => statusPendente(l["Status experience"]));
+      const pendentesHoje = pendentes.filter(l => l["Data"] === hojeStr);
+      const lancadas      = dados.filter(l => statusLancada(l["Status experience"]));
+      const erros         = dados.filter(l => statusErro(l["Status experience"]));
+
+      // KPIs
+      document.getElementById("kpiPendentesHoje").textContent  = pendentesHoje.length;
+      document.getElementById("kpiTotalPendentes").textContent  = pendentes.length;
+      document.getElementById("kpiLancadas").textContent        = lancadas.length;
+      document.getElementById("kpiErros").textContent           = erros.length;
+
+      const badge = document.getElementById("badgePendentes");
+      badge.textContent = pendentes.length > 0 ? pendentes.length : "";
+
+      // Grafico 1 - por data
+      const porData = {};
+      pendentes.forEach(l => {
+        const d = parseData(l["Data"]);
+        if (!d) return;
+        const k = fmtData(d);
+        porData[k] = (porData[k]||0) + 1;
+      });
+      const datasOrdenadas = Object.keys(porData).sort((a,b) => {
+        const [da,ma] = a.split("/").map(Number);
+        const [db,mb] = b.split("/").map(Number);
+        return new Date(2026,ma-1,da) - new Date(2026,mb-1,db);
+      });
+
+      document.getElementById("loadingChart1").style.display = "none";
+      const c1 = document.getElementById("chartPorData");
+      c1.style.display = "block";
+      new Chart(c1, {
+        type: "bar",
+        data: {
+          labels: datasOrdenadas,
+          datasets: [{
+            label: "Pendentes",
+            data: datasOrdenadas.map(k => porData[k]),
+            backgroundColor: "#43a04766",
+            borderColor: "#2e7d32",
+            borderWidth: 2,
+            borderRadius: 6,
+            borderSkipped: false,
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: ctx => ` ${ctx.parsed.y} OS pendentes` } }
+          },
+          scales: {
+            x: { grid:{display:false}, ticks:{font:{family:"'DM Mono',monospace",size:11},color:"#8aa88a"} },
+            y: { beginAtZero:true, ticks:{stepSize:1,font:{size:11},color:"#8aa88a"}, grid:{color:"#dce8dc"} }
+          }
+        }
+      });
+
+      // Grafico 2 - por executante
+      const porExec = {};
+      pendentes.forEach(l => {
+        const e = l["executante"] || "-";
+        porExec[e] = (porExec[e]||0) + 1;
+      });
+      const execOrdenados = Object.keys(porExec).sort((a,b) => porExec[b]-porExec[a]);
+
+      document.getElementById("loadingChart2").style.display = "none";
+      const c2 = document.getElementById("chartPorExecutante");
+      c2.style.display = "block";
+      new Chart(c2, {
+        type: "doughnut",
+        data: {
+          labels: execOrdenados,
+          datasets: [{
+            data: execOrdenados.map(k => porExec[k]),
+            backgroundColor: GREEN_PAL.slice(0, execOrdenados.length),
+            borderWidth: 2, borderColor: "#fff",
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, cutout: "62%",
+          plugins: {
+            legend: {
+              position: "right",
+              labels: { font:{family:"'DM Sans',sans-serif",size:11}, color:"#4a6b4a", padding:12, boxWidth:12, boxHeight:12 }
+            },
+            tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.parsed} OS` } }
+          }
+        }
+      });
+
+      // Tabela pendentes hoje
+      const container = document.getElementById("tabelaPendentesHoje");
+      if (!pendentesHoje.length) {
+        container.innerHTML = `<div class="loading-state"><span>&#x2705; Nenhuma OS pendente para hoje.</span></div>`;
+        return;
+      }
+      container.innerHTML = `
+        <table class="dash-table">
+          <thead><tr>
+            <th>Executante</th><th>Cliente</th><th>Tarefa</th><th>Status</th>
+          </tr></thead>
+          <tbody>
+            ${pendentesHoje.slice(0,8).map(l => `
+              <tr>
+                <td>${l["executante"]||"-"}</td>
+                <td>${l["cliente"]||l["Cliente"]||"-"}</td>
+                <td style="max-width:320px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"
+                    title="${(l["Tarefa"]||"").replace(/"/g,'&quot;')}">
+                  ${l["Tarefa"]||"-"}
+                </td>
+                <td><span class="badge badge-pending">Pendente</span></td>
+              </tr>`).join("")}
+            ${pendentesHoje.length > 8 ? `
+              <tr><td colspan="4" style="text-align:center;color:var(--text-muted);font-size:11px;padding:10px">
+                + ${pendentesHoje.length - 8} OS pendentes -
+                <a href="automacao_os.html" style="color:var(--green-primary)">ver todas</a>
+              </td></tr>` : ""}
+          </tbody>
+        </table>`;
+    }
+
+    const DASHBOARD_ABAS_CACHE_KEY = "ella_os_abas_cache";
+    const DASHBOARD_ABAS_CACHE_TTL_MS = 5 * 60 * 1000;
+
+    function lerAbasCacheDashboard() {
+      try {
+        const bruto = sessionStorage.getItem(DASHBOARD_ABAS_CACHE_KEY);
+        if (!bruto) return null;
+
+        const payload = JSON.parse(bruto);
+        if (!Array.isArray(payload.abas)) return null;
+        if ((Date.now() - Number(payload.timestamp || 0)) > DASHBOARD_ABAS_CACHE_TTL_MS) {
+          sessionStorage.removeItem(DASHBOARD_ABAS_CACHE_KEY);
+          return null;
+        }
+
+        return payload.abas;
+      } catch {
+        sessionStorage.removeItem(DASHBOARD_ABAS_CACHE_KEY);
+        return null;
+      }
+    }
+
+    function salvarAbasCacheDashboard(abas) {
+      sessionStorage.setItem(DASHBOARD_ABAS_CACHE_KEY, JSON.stringify({
+        abas,
+        timestamp: Date.now(),
+      }));
+    }
+
+    async function obterAbasDashboard() {
+      const abasCache = lerAbasCacheDashboard();
+      if (Array.isArray(abasCache)) {
+        return abasCache;
+      }
+
+      const abasResp = await window.ELLA_AUTH.apiFetch("/abas");
+      if (!abasResp.ok) throw new Error("Falha ao buscar abas");
+
+      const abasData = await abasResp.json();
+      const abas = abasData.abas || [];
+      salvarAbasCacheDashboard(abas);
+      return abas;
+    }
+
+    async function carregarDados(aba = null) {
+      try {
+        await window.ELLA_AUTH.ensureSession();
+        const url = aba
+          ? `http://localhost:8000/os?aba=${aba}`
+          : "http://localhost:8000/os";
+        const resp = await window.ELLA_AUTH.apiFetch(url);
+        if (!resp.ok) throw new Error(`Falha: ${resp.status}`);
+
+        const osData = await resp.json();
+        const dados = (osData.dados || []).filter(l =>
+          l["executante"] && String(l["executante"]).trim() !== ""
+        );
+
+        montar(dados);
+      } catch (err) {
+        console.error(err);
+        if (window.ELLA_AUTH.isRedirectingToLogin()) {
+          return;
+        }
+        mostrarErroDashboard("N\u00E3o foi poss\u00EDvel carregar dados do backend.");
+      }
+    }
+
+    async function carregarDashboard() {
+      if (window.__ELLA_DASHBOARD_BOOTSTRAPPED) {
+        return;
+      }
+      window.__ELLA_DASHBOARD_BOOTSTRAPPED = true;
+
+      try {
+        await window.ELLA_AUTH.ensureSession();
+        const abas = await obterAbasDashboard();
+        const select = document.getElementById("seletorAba");
+        const meses = ["","Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+        select.innerHTML = abas.map(a => {
+          const mm = parseInt(a.slice(0,2), 10);
+          const yyyy = a.slice(2);
+          const label = `${meses[mm] || a}/${yyyy}`;
+          return `<option value="${a}">${label}</option>`;
+        }).join("");
+
+        const abaPadrao = abas[abas.length - 1] || null;
+        if (abaPadrao) select.value = abaPadrao;
+
+        select.addEventListener("change", () => {
+          Chart.getChart("chartPorData")?.destroy();
+          Chart.getChart("chartPorExecutante")?.destroy();
+          document.getElementById("chartPorData").style.display = "none";
+          document.getElementById("chartPorExecutante").style.display = "none";
+          document.getElementById("loadingChart1").style.display = "flex";
+          document.getElementById("loadingChart1").innerHTML = '<div class="spinner"></div><span>Carregando...</span>';
+          document.getElementById("loadingChart2").style.display = "flex";
+          document.getElementById("loadingChart2").innerHTML = '<div class="spinner"></div><span>Carregando...</span>';
+          document.getElementById("tabelaPendentesHoje").innerHTML = '<div class="loading-state"><div class="spinner"></div><span>Carregando...</span></div>';
+          carregarDados(select.value);
+        });
+
+        carregarDados(abaPadrao);
+      } catch (err) {
+        window.__ELLA_DASHBOARD_BOOTSTRAPPED = false;
+        console.error(err);
+        if (window.ELLA_AUTH.isRedirectingToLogin()) {
+          return;
+        }
+        mostrarErroDashboard("N\u00E3o foi poss\u00EDvel conectar ao backend.");
+      }
+    }
+
+    carregarDashboard();
+  </script>
+</body>
+</html>

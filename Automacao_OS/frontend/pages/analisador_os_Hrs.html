@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analisador de OS — Sankhya</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap');
+  :root {
+    --bg:#f4f6f5;
+    --surface:#ffffff;
+    --surface2:#f0f5f2;
+    --border:#d8e8e0;
+    --accent:#1a7a4a;
+    --accent2:#25a868;
+    --accent-light:#e8f5ee;
+    --text:#1a2e24;
+    --muted:#6b8a78;
+    --success:#1a7a4a;
+    --warn:#d97706;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; min-height:100vh; }
+  .wrap { max-width:1100px; margin:0 auto; padding:40px 24px 80px; }
+  header { margin-bottom:40px; border-bottom:2px solid var(--border); padding-bottom:28px; }
+  .logo { display:inline-flex; align-items:center; gap:8px; font-size:11px; font-weight:600; letter-spacing:.12em; color:var(--accent); text-transform:uppercase; font-family:'DM Mono',monospace; margin-bottom:14px; }
+  .logo-dot { width:7px; height:7px; border-radius:50%; background:var(--accent); animation:pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(1.4)} }
+  h1 { font-size:clamp(26px,4vw,38px); font-weight:800; line-height:1.1; letter-spacing:-.02em; color:var(--text); }
+  h1 span { color:var(--accent); }
+  .subtitle { color:var(--muted); margin-top:8px; font-size:14px; }
+  .upload-zone { border:2px dashed var(--border); border-radius:14px; padding:48px 32px; text-align:center; cursor:pointer; transition:all .2s; background:var(--surface); }
+  .upload-zone:hover,.upload-zone.drag { border-color:var(--accent); background:var(--accent-light); }
+  .upload-icon { font-size:36px; margin-bottom:12px; }
+  .upload-title { font-size:15px; font-weight:700; margin-bottom:6px; color:var(--text); }
+  .upload-sub { font-size:13px; color:var(--muted); }
+  #fileInput { display:none; }
+  .config-bar { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:24px 0; padding:14px 18px; background:var(--surface); border:1px solid var(--border); border-radius:10px; }
+  .config-bar label { font-size:12px; color:var(--muted); font-family:'DM Mono',monospace; }
+  .config-bar select { background:var(--bg); border:1px solid var(--border); color:var(--text); padding:6px 12px; border-radius:7px; font-family:'DM Mono',monospace; font-size:12px; cursor:pointer; outline:none; }
+  .btn { padding:8px 20px; background:var(--accent); color:#fff; border:none; border-radius:7px; font-family:'Inter',sans-serif; font-weight:700; font-size:13px; cursor:pointer; transition:all .15s; }
+  .btn:hover { background:#155f3a; }
+  .btn-outline { background:transparent; border:1px solid var(--border); color:var(--muted); }
+  .btn-outline:hover { border-color:var(--accent); color:var(--accent); background:var(--accent-light); }
+  .status-bar { display:flex; align-items:center; gap:8px; font-size:12px; font-family:'DM Mono',monospace; padding:10px 16px; border-radius:8px; margin-bottom:24px; }
+  .status-bar.ok  { background:#e8f5ee; color:var(--success); border:1px solid #b6dfc8; }
+  .status-bar.err { background:#fef9ec; color:var(--warn); border:1px solid #fcd97a; }
+  .summary-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:28px; }
+  .sum-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:16px 18px; transition:border-color .2s; }
+  .sum-card:hover { border-color:var(--accent); }
+  .sum-card-label { font-size:10px; font-family:'DM Mono',monospace; color:var(--muted); text-transform:uppercase; letter-spacing:.1em; margin-bottom:6px; }
+  .sum-card-value { font-size:26px; font-weight:800; color:var(--text); }
+  .sum-card-sub { font-size:11px; color:var(--muted); margin-top:2px; }
+  .section-title { font-size:11px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); font-family:'DM Mono',monospace; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+  .section-title::after { content:''; flex:1; height:1px; background:var(--border); }
+  .coverage { display:flex; align-items:center; gap:10px; font-size:12px; font-family:'DM Mono',monospace; color:var(--muted); margin-bottom:20px; }
+  .cov-bar-bg { width:120px; height:5px; background:var(--border); border-radius:3px; }
+  .cov-bar-fill { height:100%; border-radius:3px; background:var(--accent); }
+  .table-wrap { overflow-x:auto; border-radius:10px; border:1px solid var(--border); }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  thead th { background:var(--surface2); padding:10px 14px; text-align:right; font-family:'DM Mono',monospace; font-size:10px; font-weight:500; letter-spacing:.08em; color:var(--muted); white-space:nowrap; border-bottom:1px solid var(--border); }
+  thead th:first-child { text-align:left; }
+  thead th.th-c { text-align:center; }
+  tbody tr { border-bottom:1px solid var(--border); }
+  tbody tr:last-child { border-bottom:none; }
+  tbody tr.data-row { cursor:pointer; transition:background .1s; }
+  tbody tr.data-row:hover { background:var(--accent-light); }
+  tbody tr.data-row.active { background:#daf0e6; }
+  tbody td { padding:10px 14px; text-align:right; font-family:'DM Mono',monospace; font-size:12px; white-space:nowrap; color:var(--text); }
+  tbody td:first-child { text-align:left; font-family:'Inter',sans-serif; font-weight:600; font-size:13px; }
+  tbody td.tc { text-align:center; }
+  .pill { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:99px; font-size:11px; font-weight:700; font-family:'DM Mono',monospace; }
+  .bar-cell { display:flex; align-items:center; gap:8px; justify-content:flex-end; }
+  .bar-bg { width:60px; height:4px; background:var(--border); border-radius:2px; flex-shrink:0; }
+  .bar-fill { height:100%; border-radius:2px; }
+  .total-row td { font-weight:700; color:var(--accent); border-top:2px solid var(--border); background:var(--accent-light); }
+  .drill-btn { background:transparent; border:1px solid var(--border); color:var(--muted); padding:3px 10px; border-radius:6px; font-family:'DM Mono',monospace; font-size:11px; cursor:pointer; transition:all .15s; white-space:nowrap; }
+  .drill-btn:hover { border-color:var(--accent); color:var(--accent); }
+  .drill-btn.open { border-color:var(--accent); color:var(--accent); background:var(--accent-light); }
+  .drill-row { background:var(--surface2); }
+  .drill-row td { padding:0 !important; }
+  .drill-panel { padding:16px 20px; border-top:1px solid var(--border); }
+  .drill-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  .drill-title { font-size:11px; font-family:'DM Mono',monospace; color:var(--muted); text-transform:uppercase; letter-spacing:.1em; }
+  .drill-count { font-size:11px; font-family:'DM Mono',monospace; color:var(--accent); }
+  .drill-table-wrap { overflow-x:auto; border-radius:8px; border:1px solid var(--border); max-height:420px; overflow-y:auto; }
+  .drill-table { width:100%; border-collapse:collapse; font-size:12px; }
+  .drill-table thead th { background:var(--surface2); padding:8px 12px; text-align:left; font-family:'DM Mono',monospace; font-size:10px; color:var(--muted); letter-spacing:.08em; border-bottom:1px solid var(--border); position:sticky; top:0; z-index:1; }
+  .drill-table tbody tr { border-bottom:1px solid var(--border); transition:background .1s; }
+  .drill-table tbody tr:last-child { border-bottom:none; }
+  .drill-table tbody tr:hover { background:var(--accent-light); }
+  .drill-table tbody td { padding:8px 12px; vertical-align:top; font-family:'DM Mono',monospace; font-size:11px; color:var(--muted); white-space:nowrap; }
+  .drill-table tbody td.td-t { white-space:normal; max-width:480px; min-width:180px; line-height:1.6; color:var(--text); font-family:'Inter',sans-serif; font-size:12px; }
+  .drill-table tbody td.td-ln { color:#aaa; font-size:10px; }
+  .kw-hit { background:rgba(26,122,74,.15); color:var(--accent); border-radius:3px; padding:0 2px; font-weight:700; }
+  .kw-badge { background:var(--accent-light); color:var(--accent); padding:2px 8px; border-radius:4px; font-size:10px; font-family:'DM Mono',monospace; border:1px solid #b6dfc8; }
+  .no-kw { color:var(--muted); font-size:10px; font-style:italic; }
+  .nao-id { color:var(--muted); font-style:italic; }
+  .modo-btn { background:transparent; border:none; padding:6px 14px; font-family:'Inter',sans-serif; font-size:12px; font-weight:600; color:var(--muted); cursor:pointer; transition:all .15s; }
+  .modo-btn.modo-ativo { background:var(--accent); color:#fff; }
+  .modo-btn:hover:not(.modo-ativo) { background:var(--accent-light); color:var(--accent); }
+  .mes-check { display:none; }
+  .mes-label { display:inline-flex; align-items:center; gap:5px; padding:5px 12px; border:1px solid var(--border); border-radius:20px; font-size:11px; font-family:'DM Mono',monospace; color:var(--muted); cursor:pointer; transition:all .15s; user-select:none; }
+  .mes-check:checked + .mes-label { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .mes-label:hover { border-color:var(--accent); color:var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><div class="logo-dot"></div>Sankhya OS Analyzer</div>
+    <h1>Análise de OS<br>por <span>Módulo</span></h1>
+    <p class="subtitle">Faça upload do Excel — clique em qualquer módulo para ver as OS e a keyword que disparou a classificação</p>
+  </header>
+
+  <div class="upload-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+    <div class="upload-icon">📂</div>
+    <div class="upload-title">Arraste seu Excel aqui ou clique para selecionar</div>
+    <div class="upload-sub">Suporta o .xlsx da sua planilha de OS</div>
+    <input type="file" id="fileInput" accept=".xlsx,.xls">
+  </div>
+
+  <div id="app" style="display:none">
+    <div class="config-bar" style="flex-direction:column;align-items:stretch;gap:10px;">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;">Modo</span>
+          <div style="display:flex;border:1px solid var(--border);border-radius:7px;overflow:hidden;">
+            <button id="btnModoSimples" class="modo-btn modo-ativo" onclick="setModo('simples')">Mês único</button>
+            <button id="btnModoMulti"  class="modo-btn"            onclick="setModo('multi')">Comparar meses</button>
+          </div>
+        </div>
+        <div id="barraSimples" style="display:flex;align-items:center;gap:10px;">
+          <label style="font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;">Aba / Mês</label>
+          <select id="sheetSelect" style="background:var(--bg);border:1px solid var(--border);color:var(--text);padding:6px 12px;border-radius:7px;font-family:'DM Mono',monospace;font-size:12px;cursor:pointer;outline:none;"></select>
+        </div>
+        <div id="barraMulti" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;">Meses:</span>
+          <div id="checkboxMeses" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+          <button class="btn btn-outline" style="font-size:11px;padding:4px 10px;" onclick="toggleTodosMeses()">todos</button>
+        </div>
+        <button class="btn" onclick="analisar()">▶ Analisar</button>
+        <button class="btn btn-outline" onclick="resetar()">↺ Trocar arquivo</button>
+      </div>
+    </div>
+    <div id="statusBar" style="display:none"></div>
+    <div id="resultado"></div>
+  </div>
+</div>
+
+<script src="../assets/js/auth.js"></script>
+  <script>window.ELLA_AUTH.requireProtectedPage("index.html");</script>
+  <script>
+function normalizar(str) {
+  return str.toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+// Regex que define "caractere de palavra" para boundary check
+const WORD_CHAR = /[a-z0-9]/i;
+
+/**
+ * Verifica se `haystack` contém `needle` como palavra/frase inteira.
+ * Ambos já devem estar normalizados (sem acentos, lowercase).
+ * Garante que o caractere imediatamente antes e depois do match
+ * NÃO sejam alfanuméricos — evita "nfe" bater em "conferencia",
+ * "iss" em "disso", "api" em "apicultura", etc.
+ */
+function kwMatch(haystack, needle) {
+  let start = 0;
+  while (true) {
+    const idx = haystack.indexOf(needle, start);
+    if (idx === -1) return false;
+    const charBefore = idx > 0 ? haystack[idx - 1] : ' ';
+    const charAfter  = idx + needle.length < haystack.length ? haystack[idx + needle.length] : ' ';
+    if (!WORD_CHAR.test(charBefore) && !WORD_CHAR.test(charAfter)) return true;
+    start = idx + 1;
+  }
+}
+
+const MODULOS = [
+  {modulo:"Compras",keywords:[
+    "pedido de compra","portal de compras","central de compras","orcamento de compra",
+    "top de orcamento","analise de giro","gestao de verbas",
+    "aprovacao de requisicoes","visualizacao de rateio",
+    "liberacao em cascata","compra revenda","compra bonificacao","pedido compra",
+    "entrada de mercadoria","padronizar portal de compras","layout de compras","campos no portal de compras",
+    "numeracao top","previsao de entrega","mps",
+    "requisicoes","consolidacao de orcamentos de compra","consolidacao de orcamentos",
+    "levantamento do modulo de compras","reuniao levantamento de compras","configuracao compras",
+    "auditoria de processos","tabela de preco","tabela padrao","usar como preco","preco de venda"
+  ]},
+  {modulo:"Contabilidade / Contabil",keywords:[
+    "contabilizacao","top contabilizacao","consolidacao de empresas",
+    "agendamento contabil","lote contabil",
+    "importacao de lote","demonstracoes ecd","ecd","sped contabil",
+    "apuracao do regime","apuracao lucro presumido","lucro presumido","plano de contas",
+    "erro contabilizacao","erro zeramento","zeramento de contas","fechamento contabil",
+    "lancamento contabil","naturezas desconfiguradas","lancamento fiscal",
+    "patrimonio e depreciacao","tcblan","tcbint",
+    "broqueio fechamento contabil","bloqueio fechamento contabil"
+  ]},
+  {modulo:"Distribuição",keywords:[
+    "gestao de veiculos","ordens de carga","ordem de carga","formacao de carga",
+    "logistica","modulo de logistica","inutilizacao de cte",
+    "emissao cte","mdfe","inconsistencia ao transmitir","simples remessa","top 1158",
+    "nota de remessa","exclusao de pedidos suframa","mapa de separacao",
+    "processo de remessa","remessa de sistema","erro em processo de remessa",
+    "deletar remessa","delete de remessa","remessa nao confirmada"
+  ]},
+  {modulo:"Estocagem",keywords:[
+    "estoque","estocagem","saldo de estoque","portal de movimentacoes internas","portal de mov internas",
+    "incorporacao de saldo","rastreamento de estoque","rastreio de estoque",
+    "rastreamento de st","rastreio de st","copia st","ajuste de estoque","baixa de saldos",
+    "divergencia de saldo","inventario","tgfcus","tgfite","dpl","saida efetiva",
+    "identificacao de produto","etiqueta de conferencia","etiqueta manual","etiqueta automatica",
+    "calculo de volume",
+    "importacao de produtos","importacao de clientes","importacao de parceiros",
+    "importacao de template","produtos similares","curva de produtos","levantamento curva",
+    "correcao de importacao","produtos importados anteriormente",
+    "processo interno em locais","carga de dados","rastreamento"
+  ]},
+  {modulo:"Financeiro",keywords:[
+    "financeiro","contas a receber","contas a pagar","baixa de titulo","baixa de titulos",
+    "baixa por arquivo bancario","arquivo bancario","aquivo bancario",
+    "compensacao financeira","renegociacao",
+    "condicao de pagamento","bradesco","boleto","santander","api banco",
+    "emissao de boletos","boleto via api","implantacao boleto","regua de cobranca",
+    "sacado","tgffin","pdd","catpdd","ad_catpdd","limite de credito",
+    "importador de baixa","extrato bancario","movimentacao bancaria",
+    "integracao com o banco","provisao","edi pagamento","fechamento de caixa",
+    "conciliacao bancaria","ofx","controle de contas","transferencia de titulos",
+    "baixa somando","movimentacao financeira","desconto financeiro",
+    "titulo invisivel","tela de mov financeira",
+    "baixas parciais","baixa parcial","erro em baixa parcial",
+    "conta 138","conta 100","inadimplencia","pool de aprovacao",
+    "arquivo remessa","remessa banco","remessa do banco","problema financeiro","euro","moeda",
+    "geracao de sintetico","retorno bancario","itau","conta 9 itau","edi de pagamento",
+    "adiantamento ao fornecedor","despesas pendentes de compensacao","conta bancaria",
+    "homologacao regua de cobranca","regua de cobranca","simulacao regua",
+    "conciliacao bancaria importacao","importacao conciliacao bancaria"
+  ]},
+  {modulo:"Fiscal",keywords:[
+    "nota fiscal","nf-e","nfe","nfs-e","nfse","nfce",
+    "emissao nfe","emissao nfse",
+    "livro iss","livro icms","livro ipi","livro de servico",
+    "geracao de sped","sped fiscal","sped contribuicoes",
+    "reinf","calculo de impostos","icms","ipi ","cofins","irpj","csll",
+    "ibs","cbs","reforma tributaria","rforma tributaria",
+    "simples nacional","apuracao","retencao",
+    "suframa","danfe","cancelamento de nota","nota cancelada","exclusao de nota",
+    "beneficio fiscal","difal","gnre","nota tecnica","nt 007","top 1119",
+    "nota importacao","nota de importacao","nota exportacao","devolucao parcial",
+    "nota de retorno","volume nota de retorno","bloco h","cest","cfop",
+    "codigo de tributacao","diferimento",
+    "alteracao de regime","validacao fiscal","regime tributario",
+    "levantamento fiscal","aliquota","mde","erro mde",
+    "homologacao nfse","configuracao top fiscal","nota de demonstracao",
+    "entrada de nota","codigo irrf","irrf","venda a orgao publico","ciap",
+    "pis","iss",
+    "lancamento de nota do retorno",
+    "notas emitidas do antigo sistema","lancar notas de periodos passados",
+    "parametro que permite lancar","lancamento das notas",
+    "separacao de cidades",
+    "totais dos impostos","tgfcab","rotina de ajuste dos totais",
+    "ct-e","cte endereco","endereco nos parceiros do ct",
+    "numeracao de notas","aviso de numeracao",
+    "codigo de tributacao do servico","cod tributacao",
+    "mapeamento de notas fiscais","registro de notas fiscais",
+    "registros confirmados","notas fiscais de servico",
+    "template de servicos","obrigacoes fiscais","reif",
+    "validacao fiscal alteracao regime","alteracao regime tributario",
+    "download notas fiscais eletronicas","notas fiscais eletronicas"
+  ]},
+  {modulo:"Gerenciais",keywords:[
+    "gerencial","gol","relatorio gerencial","indicadores","kpi","planejamento gerencial"
+  ]},
+  {modulo:"Orcamentario e Metas",keywords:[
+    "orcamentario","planejamento de compras","planejamento de vendas",
+    "metas","budget","orcamento anual"
+  ]},
+  {modulo:"Patrimonial",keywords:[
+    "patrimonial","cadastro de bens","depreciacao","amortizacao",
+    "baixa de bens","ativo fixo","imobilizado","vinculacao da despesa ao bem"
+  ]},
+  {modulo:"PDV Web",keywords:[
+    "pdv","pdv web","ponto de venda","abertura de caixa","compensacao de credito","varejo","varejo checkout",
+    "tef","sitef","pix qr code","recebimento tef","implantacao do tef","implantacao tef",
+    "problema de recebimento via tef","pix identificacao","gerenciador do sitef"
+  ]},
+  {modulo:"Pessoal +",keywords:[
+    "folha de pagamento","esocial","e-social","colaborador","funcionario",
+    "ferias","rescisao","admissao","demissao",
+    "holerite","provisao de ferias","erro calculo ferias","erro provisao de ferias",
+    "calculo diferenca de ferias"
+  ]},
+  {modulo:"Producao",keywords:[
+    "producao","processo produtivo","planejamento mrp","mrp",
+    "ordem de producao","ordens de producao",
+    "exclusao de ops","exclusao das ops",
+    "cancelar uma op","cancelar op","manutencao de ops",
+    "apontamento de operacoes","laudos","controle de qualidade",
+    "custos de producao","composicao de produto","producao conjunta",
+    "reserva de producao","movimentacoes acessorias",
+    "deposito intermediario","status de producao",
+    "industrializacao","servico de industrializacao",
+    "exclusao das op","excluidas do sistema","excluir as ops","excluir ops",
+    "excluindo as ops","registro relacioando","ops",
+    "planejamento de producao","tabela de producao","limpeza de tabela de producao",
+    "configuracao processos produtivos","ajuste de processos produtivos"
+  ]},
+  {modulo:"Sankhya Flow",keywords:[
+    "sankhya flow","flow","workflow","aprovacao de workflow","fluxo de aprovacao"
+  ]},
+  {modulo:"Servicos",keywords:[
+    "ordem de servico","geracao de contratos","emissao da nfs-e",
+    "controle de contratos","controle de projetos","contrato erro de faturamento",
+    "importacao de servicos","nota fiscal de servico","nota de servico",
+    "configuracao da empresa","configuracao quiosque","empresa quiosque",
+    "servico com indicacao de local"
+  ]},
+  {modulo:"Vendas",keywords:[
+    "pedido de venda","portal de vendas","portal de venda","central de vendas",
+    "faturamento","romaneio","orcamento de venda",
+    "comissao","fechamento de comissao","vendedor",
+    "bloqueio","desbloqueio","bonificacao","top de bonificacao",
+    "nota mista","agendador de faturamento","agendador de confirmacao",
+    "pedido 1077","faturamento com erro","faturamento estrategico","hypercare",
+    "portal do cliente","fluxo comercial","portal de pedidos","exclusao de venda parcial",
+    "tabela de preco","preco de venda","prazo medio de pagamento",
+    "recibo de venda","data do recibo","modelo do pedido",
+    "valor bruto da nota","data de baixa no relatorio",
+    "pedidos de venda pendentes","pedido pendente","pop-up de confirmacao",
+    "alterar um pedido apos ser confirmado","kardex",
+    "nota bonificacao com kit","orcamento de vendas","relatorio de orcamento de venda",
+    "relatorio de orcamento de vendas"
+  ]},
+  {modulo:"WMS",keywords:[
+    "wms","warehouse","picking","expedicao","armazenagem",
+    "posicao de estoque","erro wms","atualizacao do modulo de logistica"
+  ]},
+  {modulo:"Personalizacao / Dev",keywords:[
+    "relatorio personalizado","relatorio comercial",
+    "relatorio de estoque","relatorio de faturamento","relatorio de comissao",
+    "relatorio de auditoria","ajuste de relatorio","ajuste no relatorio",
+    "inclusao de colunas","query","script","banco de dados","sql","dashboard",
+    "criacao de script","procedure","procedures","procedure customizada","funcoes na base",
+    "padrao de codigo","campo adicional","campo personalizado","inclusao de campos",
+    "variaveis calculadas","formula de custo","botao de acao",
+    "acao agendada","customizacao","personalizacao",
+    "importador de pedidos","implantacao de importador","desenvolvimento",
+    "levantamento de requisitos","documento de levantamento","melhoria na consulta",
+    "atualizacao de relatorio","campo novo em relatorio","campo novo no relatorio",
+    "adicionando campos no relatorio","adicionando campo","novo campo para filtrar",
+    "ajuste na consulta","ajuste na data","data de validade no relatorio","data de validade no documento",
+    "colocando a data","valor bruto","campo valor","ajuste no limite de linhas",
+    "limite de linhas","extrator de dados","importador de dados","como funciona o importador",
+    "campo editavel","cabecalho de nota",
+    "modelo do pedido","mudanca no modelo","ajuste no modelo","valor unitario para","preco liquido",
+    "relatorio kardex","relatorio de separacao","relatorio formatado",
+    "novo campo","campo de filtro","configuracao para que o pop-up","pop-up","pop up",
+    "impressao de etiqueta","reimpressao de etiquetas",
+    "mapa de separacao","relatorio de notas retidas","layout de relatorio","layout de etiqueta",
+    "etiqueta de produto","erro em etiqueta","qr code","adicionar filtro","adicionando filtro",
+    "novo filtro","campo na tela","formula","ajuste de relatorio","ajuste no relatorio",
+    "alteracoes no layout","relatorio livro","criacao de relatorio","criacao do relatorio",
+    "ajustando o relatorio","ajuste relatorio","relatorio imprimindo","relatorio dando erro ao imprimir",
+    "relatorio sem logo","campo calculado","filtro personalizado","inclusao de custos",
+    "modelo de relatorio","modelo padrao nao encontrado","configuracao top"
+  ]},
+  {modulo:"XML",keywords:[
+    "xml","entrada de xml","xml de entrada","portal de importacao de xml",
+    "importacao de xml","leitura de xml","processar xml",
+    "arquivo xml","xml invalido","xml rejeitado",
+    "validar xml","validacao de xml","erro xml","xml de nota"
+  ]},
+  {modulo:"Integracao / API",keywords:[
+    "integracao","api ","notadez","webhook","webservice","rest ",
+    "importacao via planilha","configuracao de api",
+    "api do itau","integrafacil","guru",
+    "importar a tabela do cliente","importador de dados","validacao dos campos",
+    "importacao de tabela","integracao de notas","integrando notas"
+  ]},
+  {modulo:"Administrativo / Interno",keywords:[
+    "apontamento de os","alinhamento freshdesk","apoio operacional ao freshdesk",
+    "gestao de rotinas","lancamento de os",
+    "operacao assistida","track semanal","reuniao interna","liberacao de acesso",
+    "acesso de usuario","daily","apoio interno","reset de senha","triagem estrategica",
+    "abertura de novos usuarios","cadastro de novas empresas","revisao de tickets",
+    "instalacao de vm","encerrando por falta","apontamento interno",
+    "alinhamento suporte","encerrando atendimento","encerrando por nao ter retorno",
+    "encerrar atendimento","encerrar ticket","certificado digital",
+    "configuracao de usuarios e logica","configuracao e logica de acessos",
+    "abertura de ticket na industria","reinicializacao de base","indisponibilidade de servidor",
+    "1 a 1","gather","documentacao de levantamento","atualizacao de modulos",
+    "instalacao de vm","atualizacao de vm","instalacao atualizacao de vm",
+    "apoio ao consultor","auxilio ao consultor","apoio amanda","apoio yuri","apoio thiago",
+    "apoio marcelo","apoio leandro","apoio michelle","apoio julian",
+    "alinhamento com","alinhamento interno","alinhamento carga de dados",
+    "sem agenda com cliente","sem tickets","editando escritorio"
+  ]}
+];
+
+const CORES = {
+  "Compras":"#60a5fa","Contabilidade / Contabil":"#a78bfa","Distribuição":"#34d399",
+  "Estocagem":"#fbbf24","Financeiro":"#38bdf8","Fiscal":"#f87171","Gerenciais":"#c084fc",
+  "Orcamentario e Metas":"#fb923c","Patrimonial":"#a3e635","PDV Web":"#f472b6",
+  "Pessoal +":"#e879f9","Producao":"#4ade80","Sankhya Flow":"#22d3ee","Servicos":"#fdba74",
+  "Vendas":"#6ee7b7","WMS":"#93c5fd","Personalizacao / Dev":"#d8b4fe",
+  "XML":"#f97316",
+  "Integracao / API":"#67e8f9","Administrativo / Interno":"#94a3b8","Não identificado":"#374151"
+};
+
+
+// Verifica se a keyword existe no texto respeitando word boundary.
+// Keywords que já têm espaço intencional (ex: "pis", "api ") são tratadas literalmente.
+// Para as demais, exige que não haja letra/número colado antes ou depois do match.
+function matchKeyword(texto, kw) {
+  const t = normalizar(texto);
+  const k = normalizar(kw.trim());
+  // Tenta todas as ocorrências — retorna true na primeira com word boundary válido
+  let start = 0;
+  while (true) {
+    const idx = t.indexOf(k, start);
+    if (idx === -1) return false;
+    const before = idx > 0 ? t[idx - 1] : ' ';
+    const after  = idx + k.length < t.length ? t[idx + k.length] : ' ';
+    const isWord = c => /[a-z0-9]/.test(c);
+    if (!isWord(before) && !isWord(after)) return true;
+    start = idx + 1;
+  }
+}
+
+function classificar(tarefa) {
+  if (!tarefa || !tarefa.trim()) return {modulo:"Não identificado",keyword:null};
+  for (const m of MODULOS) {
+    for (const kw of m.keywords) {
+      if (matchKeyword(tarefa, kw)) return {modulo:m.modulo, keyword:kw.trim()};
+    }
+  }
+  return {modulo:"Não identificado",keyword:null};
+}
+
+function highlight(texto, keyword) {
+  if (!keyword) return esc(texto);
+  const t   = normalizar(texto);
+  const k   = normalizar(keyword.trim());
+  const idx = t.indexOf(k);
+  if (idx === -1) return esc(texto);
+  // Só destaca se realmente é um match válido por word boundary
+  if (!matchKeyword(texto, keyword)) return esc(texto);
+  return esc(texto.slice(0,idx)) + `<span class="kw-hit">${esc(texto.slice(idx, idx+keyword.length))}</span>` + esc(texto.slice(idx+keyword.length));
+}
+
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function parseTime(val) {
+  if (!val) return 0;
+  if (typeof val === 'number') return val * 24 * 60;
+  if (typeof val === 'string') { const p = val.split(':'); if (p.length >= 2) return parseInt(p[0]||0)*60+parseInt(p[1]||0); }
+  return 0;
+}
+
+function fmtH(m) { if (!m||m<=0) return '—'; return `${Math.floor(m/60)}h ${String(Math.round(m%60)).padStart(2,'0')}m`; }
+
+let modoAtual = 'simples';
+let workbook = null, dadosAnalisados = {}, drillAberto = null;
+
+let dropZone, fileInput;
+
+document.addEventListener('DOMContentLoaded', function() {
+  dropZone = document.getElementById('dropZone');
+  fileInput = document.getElementById('fileInput');
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag'));
+  dropZone.addEventListener('drop', e => { e.preventDefault(); dropZone.classList.remove('drag'); if (e.dataTransfer.files[0]) load(e.dataTransfer.files[0]); });
+  fileInput.addEventListener('change', e => { if (e.target.files[0]) load(e.target.files[0]); });
+});
+
+function setModo(m) {
+  modoAtual = m;
+  document.getElementById('btnModoSimples').classList.toggle('modo-ativo', m === 'simples');
+  document.getElementById('btnModoMulti').classList.toggle('modo-ativo', m === 'multi');
+  document.getElementById('barraSimples').style.display = m === 'simples' ? 'flex' : 'none';
+  document.getElementById('barraMulti').style.display   = m === 'multi'   ? 'flex' : 'none';
+}
+
+function toggleTodosMeses() {
+  const cbs = document.querySelectorAll('.mes-check');
+  const algumMarcado = [...cbs].some(c => c.checked);
+  cbs.forEach(c => c.checked = !algumMarcado);
+}
+
+function getMesesSelecionados() {
+  return [...document.querySelectorAll('.mes-check:checked')].map(c => c.value);
+}
+
+function load(file) {
+  const r = new FileReader();
+  r.onload = e => {
+    workbook = XLSX.read(e.target.result, {type:'array',cellDates:true});
+    const valid = workbook.SheetNames.filter(n => /^\d{6}$/.test(n) || ['082025','092025','102025','112025','122025','012026','022026','032026'].includes(n));
+    const abas = valid.length > 0 ? valid : workbook.SheetNames.filter(n => !['Dashboard','Antigo','Página2','HRs_032026'].includes(n));
+
+    // Popular select simples
+    const sel = document.getElementById('sheetSelect');
+    sel.innerHTML = '';
+    abas.forEach(n => { const o = document.createElement('option'); o.value=n; o.textContent=fmtAba(n); sel.appendChild(o); });
+    sel.selectedIndex = abas.length - 1;
+
+    // Popular checkboxes multi
+    const box = document.getElementById('checkboxMeses');
+    box.innerHTML = '';
+    abas.forEach((n,i) => {
+      const id = `cb_${n}`;
+      box.innerHTML += `<input type="checkbox" class="mes-check" id="${id}" value="${n}"><label class="mes-label" for="${id}">${fmtAba(n)}</label>`;
+    });
+    // Marcar último mês por padrão
+    const cbs = document.querySelectorAll('.mes-check');
+    if (cbs.length) cbs[cbs.length-1].checked = true;
+
+    dropZone.style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    analisar();
+  };
+  r.readAsArrayBuffer(file);
+}
+
+function fmtAba(n) {
+  const M=['','Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  if (/^\d{6}$/.test(n)) { const m=parseInt(n.substring(0,2)),a=n.substring(2); return `${M[m]}/${a}`; }
+  return n;
+}
+
+function resetar() {
+  workbook=null; dadosAnalisados={}; drillAberto=null;
+  dropZone.style.display='block';
+  document.getElementById('app').style.display='none';
+  document.getElementById('resultado').innerHTML='';
+  fileInput.value='';
+  setModo('simples');
+}
+
+function extrairTicket(tarefa) {
+  if (!tarefa) return null;
+  const m = tarefa.match(/tickets?\s*[:#]?\s*(\d{3,5})/i);
+  return m ? m[1] : null;
+}
+
+function processarAba(sheetName) {
+  // Retorna array de linhas brutas de uma aba
+  const ws = workbook.Sheets[sheetName];
+  if (!ws) return [];
+  const rows = XLSX.utils.sheet_to_json(ws, {header:1,raw:false,dateNF:'dd/mm/yyyy'});
+  if (rows.length < 2) return [];
+  const hdr = rows[0].map(h => (h||'').toString().toLowerCase().trim());
+  const iE = hdr.findIndex(h => h.includes('executante')||h.includes('consultor'));
+  const iC = hdr.findIndex(h => h.includes('cliente'));
+  const iT = hdr.findIndex(h => h.includes('tarefa'));
+  const iI = hdr.findIndex(h => h.includes('inicio')||h.includes('início'));
+  const iF = hdr.findIndex(h => h.includes('fim'));
+  const linhas = [];
+  for (let i=1; i<rows.length; i++) {
+    const r = rows[i];
+    const exec   = (r[iE]||'').toString().trim();
+    const cliente= (r[iC]||'').toString().trim();
+    const tarefa = (r[iT]||'').toString().trim();
+    if (!tarefa && !exec) continue;
+    const ini = parseTime(r[iI]), fim = parseTime(r[iF]);
+    const mins = fim > ini ? fim - ini : 0;
+    const {modulo, keyword} = classificar(tarefa);
+    const ticket = extrairTicket(tarefa);
+    linhas.push({linha:i+1, aba:sheetName, exec, cliente, tarefa, keyword, mins, modulo, ticket});
+  }
+  return linhas;
+}
+
+function analisar() {
+  drillAberto = null;
+  dadosAnalisados = {};
+
+  let abasSelecionadas, label;
+  if (modoAtual === 'simples') {
+    const s = document.getElementById('sheetSelect').value;
+    abasSelecionadas = [s];
+    label = fmtAba(s);
+  } else {
+    abasSelecionadas = getMesesSelecionados();
+    if (!abasSelecionadas.length) { status('Selecione ao menos um mês.','err'); return; }
+    label = abasSelecionadas.map(fmtAba).join(' + ');
+  }
+
+  // Coletar todas as linhas brutas das abas selecionadas
+  const linhasBrutas = abasSelecionadas.flatMap(a => processarAba(a));
+  let totalMins = linhasBrutas.reduce((s,l) => s+l.mins, 0);
+
+  // Agrupar por ticket dentro de cada módulo (cross-aba: mesmo ticket = mesmo registro)
+  for (const lb of linhasBrutas) {
+    if (!dadosAnalisados[lb.modulo]) dadosAnalisados[lb.modulo] = [];
+    const arr = dadosAnalisados[lb.modulo];
+    if (lb.ticket) {
+      const existing = arr.find(x => x.ticket === lb.ticket);
+      if (existing) {
+        existing.mins += lb.mins;
+        existing.linhas.push({linha:lb.linha, aba:lb.aba, exec:lb.exec, tarefa:lb.tarefa, mins:lb.mins});
+        continue;
+      }
+    }
+    arr.push({
+      linha:lb.linha, aba:lb.aba, exec:lb.exec, cliente:lb.cliente,
+      tarefa:lb.tarefa, keyword:lb.keyword, mins:lb.mins,
+      ticket:lb.ticket, linhas:[]
+    });
+  }
+
+  const totalOS      = linhasBrutas.length;
+  const totalTickets = Object.values(dadosAnalisados).reduce((s,arr) => s+arr.length, 0);
+  const identificados= linhasBrutas.filter(l => l.modulo !== 'Não identificado').length;
+
+  if (!totalOS) { status('Nenhum dado válido.','err'); return; }
+  const cob = Math.round(identificados/totalOS*100);
+  const extra = modoAtual === 'multi' ? ` · ${abasSelecionadas.length} meses consolidados` : '';
+  status(`${totalOS} registros · ${totalTickets} tickets únicos · ${cob}% classificados${extra}`, 'ok');
+  renderMain(label, totalOS, totalTickets, totalMins, cob);
+}
+
+function calcMediana(arr) {
+  if (!arr || arr.length === 0) return 0;
+  const sorted = [...arr].map(r => r.mins).sort((a,b) => a-b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 !== 0 ? sorted[mid] : (sorted[mid-1] + sorted[mid]) / 2;
+}
+
+function renderMain(label, totalOS, totalTickets, totalMins, cob) {
+  const ranking = Object.entries(dadosAnalisados)
+    .map(([mod,arr]) => {
+      const mins    = arr.reduce((s,r) => s+r.mins, 0);
+      const avg     = arr.length > 0 ? mins/arr.length : 0;
+      const mediana = calcMediana(arr);
+      const outlier = arr.length >= 3 && avg > 0 && avg > mediana * 2;
+      return {mod, os:arr.length, mins, avg, mediana, outlier};
+    })
+    .sort((a,b) => b.mins - a.mins);
+  const maxM = ranking[0]?.mins || 1;
+  const idCount = Object.entries(dadosAnalisados).filter(([k])=>k!=='Não identificado').reduce((s,[,v])=>s+v.length,0);
+
+  const allTickets    = Object.values(dadosAnalisados).flat();
+  const medianaGlobal = calcMediana(allTickets);
+  const avgGlobal     = totalTickets > 0 ? totalMins/totalTickets : 0;
+  const outlierGlobal = totalTickets >= 3 && avgGlobal > medianaGlobal * 2;
+
+  let h = `
+    <div class="summary-grid">
+      <div class="sum-card"><div class="sum-card-label">Registros Brutos</div><div class="sum-card-value">${totalOS}</div><div class="sum-card-sub">${label}</div></div>
+      <div class="sum-card"><div class="sum-card-label">Tickets Únicos</div><div class="sum-card-value">${totalTickets}</div><div class="sum-card-sub">após agrupamento</div></div>
+      <div class="sum-card"><div class="sum-card-label">Total de Horas</div><div class="sum-card-value">${fmtH(totalMins)}</div><div class="sum-card-sub">soma período</div></div>
+      <div class="sum-card"><div class="sum-card-label">Módulos Ativos</div><div class="sum-card-value">${ranking.filter(r=>r.mod!=='Não identificado').length}</div><div class="sum-card-sub">de ${MODULOS.length} disponíveis</div></div>
+      <div class="sum-card"><div class="sum-card-label">Classificados</div><div class="sum-card-value">${cob}%</div><div class="sum-card-sub">${idCount} de ${totalTickets}</div></div>
+    </div>
+    <div class="coverage"><span>Cobertura</span><div class="cov-bar-bg"><div class="cov-bar-fill" style="width:${cob}%"></div></div><span>${cob}%</span></div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap;">
+      <div class="section-title" style="margin-bottom:0;flex:1">Resumo por Módulo — ${label}</div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:11px;font-family:'DM Mono',monospace;color:var(--muted);background:var(--surface);border:1px solid var(--border);padding:5px 12px;border-radius:8px;">
+        <span style="color:var(--warn)">⚠</span><span>outlier detectado: média &gt; 2× mediana</span>
+      </div>
+    </div>
+    <div class="table-wrap"><table id="mainTable">
+      <thead><tr>
+        <th>Módulo</th><th>Tickets</th><th>% Tickets</th><th>Total Horas</th><th>% Horas</th>
+        <th title="Soma total ÷ quantidade de tickets">
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+            <span>Média</span>
+            <select id="filtroMedia" onchange="aplicarFiltroMedia()" style="background:#1a1d27;border:1px solid var(--border);color:var(--accent2);padding:2px 6px;border-radius:5px;font-family:'DM Mono',monospace;font-size:10px;cursor:pointer;outline:none;">
+              <option value="todos">● todos</option>
+              <option value="min">▼ mín · até 1h30</option>
+              <option value="max">▲ máx · acima 1h30</option>
+            </select>
+          </div>
+        </th>
+        <th title="Valor central após ordenar — ignora outliers">Mediana</th>
+        <th class="th-c">Ver OS</th>
+      </tr></thead><tbody>
+  `;
+
+  ranking.forEach(({mod, os, mins, avg, mediana, outlier}) => {
+    const cor  = CORES[mod]||'#6b7280';
+    const sid  = mod.replace(/[^a-zA-Z0-9]/g,'_');
+    const pO   = ((os/totalTickets)*100).toFixed(1);
+    const pH   = totalMins > 0 ? ((mins/totalMins)*100).toFixed(1) : '0.0';
+    const bw   = Math.round((mins/maxM)*60);
+
+    // Calcular média mínima (tickets ≤ 90min) e máxima (tickets > 90min) por módulo
+    const arr     = dadosAnalisados[mod] || [];
+    const minArr  = arr.filter(r => r.mins <= 90);
+    const maxArr  = arr.filter(r => r.mins > 90);
+    const avgMin  = minArr.length > 0 ? minArr.reduce((s,r)=>s+r.mins,0)/minArr.length : null;
+    const avgMax  = maxArr.length > 0 ? maxArr.reduce((s,r)=>s+r.mins,0)/maxArr.length : null;
+
+    const outlierTip  = `title="Outlier: média (${fmtH(avg)}) é mais de 2× a mediana (${fmtH(mediana)}). Um ticket longo está distorcendo a média."`;
+    const avgCell     = outlier
+      ? `<span style="color:var(--warn)">${fmtH(avg)}</span> <span ${outlierTip} style="cursor:help">⚠️</span>`
+      : fmtH(avg);
+    const medianaCell = outlier
+      ? `<span style="color:var(--success);font-weight:700" ${outlierTip}>${fmtH(mediana)}</span>`
+      : fmtH(mediana);
+
+    const avgMinCell = avgMin !== null
+      ? `<span style="color:#67e8f9">${fmtH(avgMin)}</span><span style="font-size:9px;color:var(--muted);margin-left:3px">(${minArr.length}t)</span>`
+      : `<span style="color:var(--muted);font-size:10px">—</span>`;
+    const avgMaxCell = avgMax !== null
+      ? `<span style="color:#f472b6">${fmtH(avgMax)}</span><span style="font-size:9px;color:var(--muted);margin-left:3px">(${maxArr.length}t)</span>`
+      : `<span style="color:var(--muted);font-size:10px">—</span>`;
+
+    h += `
+      <tr class="data-row" id="row_${sid}">
+        <td><span class="pill" style="background:${cor}22;color:${cor}"><span style="width:6px;height:6px;border-radius:50%;background:${cor};display:inline-block"></span>${mod==='Não identificado'?`<span class="nao-id">${mod}</span>`:mod}</span></td>
+        <td>${os}</td><td>${pO}%</td>
+        <td><div class="bar-cell"><span>${fmtH(mins)}</span><div class="bar-bg"><div class="bar-fill" style="width:${bw}px;background:${cor}"></div></div></div></td>
+        <td>${pH}%</td>
+        <td>
+          <span class="avg-todos">${avgCell}</span>
+          <span class="avg-min" style="display:none">${avgMinCell}</span>
+          <span class="avg-max" style="display:none">${avgMaxCell}</span>
+        </td>
+        <td>${medianaCell}</td>
+        <td class="tc"><button class="drill-btn" id="btn_${sid}" onclick="toggleDrill('${mod}','${sid}')">▼ ver ${os}</button></td>
+      </tr>
+      <tr class="drill-row" id="drill_${sid}" style="display:none">
+        <td colspan="8"><div class="drill-panel" id="panel_${sid}"></div></td>
+      </tr>
+    `;
+  });
+
+  const gAvgCell     = outlierGlobal ? `<span style="color:var(--warn)">${fmtH(avgGlobal)}</span> <span title="Média global distorcida por outliers" style="cursor:help">⚠️</span>` : fmtH(avgGlobal);
+  const gMedianaCell = outlierGlobal ? `<span style="color:var(--success);font-weight:700">${fmtH(medianaGlobal)}</span>` : fmtH(medianaGlobal);
+  const allArr   = Object.values(dadosAnalisados).flat();
+  const gMinArr  = allArr.filter(r => r.mins <= 90);
+  const gMaxArr  = allArr.filter(r => r.mins > 90);
+  const gAvgMin  = gMinArr.length > 0 ? gMinArr.reduce((s,r)=>s+r.mins,0)/gMinArr.length : null;
+  const gAvgMax  = gMaxArr.length > 0 ? gMaxArr.reduce((s,r)=>s+r.mins,0)/gMaxArr.length : null;
+  const gAvgMinCell = gAvgMin !== null ? `<span style="color:#67e8f9">${fmtH(gAvgMin)}</span><span style="font-size:9px;color:var(--muted);margin-left:3px">(${gMinArr.length}t)</span>` : `<span style="color:var(--muted)">—</span>`;
+  const gAvgMaxCell = gAvgMax !== null ? `<span style="color:#f472b6">${fmtH(gAvgMax)}</span><span style="font-size:9px;color:var(--muted);margin-left:3px">(${gMaxArr.length}t)</span>` : `<span style="color:var(--muted)">—</span>`;
+
+  h += `<tr class="total-row">
+    <td>TOTAL</td><td>${totalTickets}</td><td>100%</td><td>${fmtH(totalMins)}</td><td>100%</td>
+    <td>
+      <span class="avg-todos">${gAvgCell}</span>
+      <span class="avg-min" style="display:none">${gAvgMinCell}</span>
+      <span class="avg-max" style="display:none">${gAvgMaxCell}</span>
+    </td>
+    <td>${gMedianaCell}</td><td></td>
+  </tr></tbody></table></div>`;
+  document.getElementById('resultado').innerHTML = h;
+}
+
+function aplicarFiltroMedia() {
+  const val = document.getElementById('filtroMedia').value;
+  document.querySelectorAll('.avg-todos').forEach(el => el.style.display = val === 'todos' ? '' : 'none');
+  document.querySelectorAll('.avg-min').forEach(el => el.style.display = val === 'min' ? '' : 'none');
+  document.querySelectorAll('.avg-max').forEach(el => el.style.display = val === 'max' ? '' : 'none');
+}
+
+function toggleDrill(modulo, sid) {
+  const drillRow = document.getElementById(`drill_${sid}`);
+  const btn      = document.getElementById(`btn_${sid}`);
+  const panel    = document.getElementById(`panel_${sid}`);
+  const dataRow  = document.getElementById(`row_${sid}`);
+  const isOpen   = drillRow.style.display !== 'none';
+
+  // fechar anterior
+  if (drillAberto && drillAberto !== sid) {
+    const pRow = document.getElementById(`drill_${drillAberto}`);
+    const pBtn = document.getElementById(`btn_${drillAberto}`);
+    const pDR  = document.getElementById(`row_${drillAberto}`);
+    if (pRow) pRow.style.display='none';
+    if (pBtn) { pBtn.classList.remove('open'); pBtn.textContent=`▼ ver ${(dadosAnalisados[pBtn._mod]||[]).length}`; }
+    if (pDR)  pDR.classList.remove('active');
+  }
+
+  if (isOpen) {
+    drillRow.style.display='none';
+    btn.classList.remove('open');
+    btn.textContent=`▼ ver ${(dadosAnalisados[modulo]||[]).length}`;
+    dataRow.classList.remove('active');
+    drillAberto = null;
+    return;
+  }
+
+  // montar painel
+  const regs = dadosAnalisados[modulo] || [];
+  const cor  = CORES[modulo]||'#6b7280';
+
+  let inner = `
+    <div class="drill-header">
+      <span class="drill-title">OS classificadas neste módulo</span>
+      <span class="drill-count" style="color:${cor}">${regs.length} registros</span>
+    </div>
+    <div class="drill-table-wrap">
+      <table class="drill-table">
+        <thead><tr>
+          <th style="width:50px">Linha</th>
+          <th style="width:130px">Executante</th>
+          <th style="width:120px">Cliente</th>
+          <th>Tarefa</th>
+          <th style="width:80px">Horas</th>
+          <th style="width:160px">Keyword detectada</th>
+        </tr></thead><tbody>
+  `;
+
+  regs.forEach(r => {
+    const kwCell = r.keyword
+      ? `<span class="kw-badge">${esc(r.keyword)}</span>`
+      : `<span class="no-kw">não encontrada</span>`;
+    const ticketBadge = r.ticket
+      ? `<span style="color:var(--accent2);font-family:'DM Mono',monospace;font-size:10px">#${r.ticket}</span>`
+      : '';
+    const abaBadge = r.aba && modoAtual === 'multi'
+      ? `<span style="background:var(--accent-light);color:var(--accent);font-family:'DM Mono',monospace;font-size:9px;padding:1px 6px;border-radius:4px;margin-left:4px">${fmtAba(r.aba)}</span>`
+      : '';
+    const subLinhas = r.linhas && r.linhas.length > 0
+      ? r.linhas.map(sl => `<div style="margin-top:6px;padding:6px 10px;background:rgba(0,0,0,0.03);border-left:2px solid var(--border);border-radius:4px;font-size:11px;color:var(--muted)">
+          <span style="font-family:'DM Mono',monospace;color:#aaa;font-size:10px">#${sl.linha}</span>
+          ${sl.aba && modoAtual==='multi' ? `<span style="background:var(--accent-light);color:var(--accent);font-size:9px;font-family:'DM Mono',monospace;padding:1px 5px;border-radius:3px;margin:0 4px">${fmtAba(sl.aba)}</span>` : ''}
+          <span style="margin:0 6px;color:var(--muted)">${esc(sl.exec||'—')}</span>
+          <span style="color:var(--text)">${esc((sl.tarefa||'').slice(0,80))}${sl.tarefa&&sl.tarefa.length>80?'…':''}</span>
+          <span style="float:right;font-family:'DM Mono',monospace;color:var(--success)">${fmtH(sl.mins)}</span>
+        </div>`).join('')
+      : '';
+    const agrupado = r.linhas && r.linhas.length > 0
+      ? `<span style="font-size:10px;color:var(--accent);font-family:'DM Mono',monospace;margin-left:6px">+${r.linhas.length} agrupado${r.linhas.length>1?'s':''}</span>`
+      : '';
+    inner += `<tr>
+      <td class="td-ln">#${r.linha}</td>
+      <td>${esc(r.exec||'—')}</td>
+      <td>${esc(r.cliente||'—')}</td>
+      <td class="td-t">${ticketBadge}${ticketBadge?' ':''}${abaBadge}${highlight(r.tarefa, r.keyword)}${agrupado}${subLinhas}</td>
+      <td>${fmtH(r.mins)}</td>
+      <td>${kwCell}</td>
+    </tr>`;
+  });
+
+  inner += `</tbody></table></div>`;
+  panel.innerHTML = inner;
+
+  drillRow.style.display='table-row';
+  btn._mod = modulo;
+  btn.textContent='▲ fechar';
+  btn.classList.add('open');
+  dataRow.classList.add('active');
+  drillAberto = sid;
+
+  setTimeout(() => dataRow.scrollIntoView({behavior:'smooth', block:'nearest'}), 50);
+}
+
+function status(msg, tipo) {
+  const b = document.getElementById('statusBar');
+  b.style.display='flex'; b.className=`status-bar ${tipo}`;
+  b.innerHTML=`<span>${tipo==='ok'?'✓':'⚠'}</span><span>${msg}</span>`;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+{
+  "clientes": [
+    {
+      "empresa": "KITOPLASTIC",
+      "experience_url_etapas": "https://experience.sankhya.com.br/projeto/4571?screen=etapas",
+      "experience_url_pedidos": "https://experience.sankhya.com.br/projeto/4571?screen=pedidos",
+      "ativo": true
+    },
+    {
+      "empresa": "POLIVISOR",
+      "experience_url_etapas": "https://experience.sankhya.com.br/projeto/8280?screen=etapas",
+      "experience_url_pedidos": "https://experience.sankhya.com.br/projeto/8280?screen=pedidos",
+      "ativo": true
+    },
+    {
+      "empresa": "BRASIL PARALELO",
+      "experience_url_etapas": "https://experience.sankhya.com.br/projeto/9061?screen=etapas",
+      "experience_url_pedidos": "https://experience.sankhya.com.br/projeto/9061?screen=pedidos",
+      "ativo": true
+    },
+    {
+      "empresa": "EDITORA ABRIL",
+      "experience_url_etapas": "https://experience.sankhya.com.br/projeto/8427?screen=etapas",
+      "experience_url_pedidos": "https://experience.sankhya.com.br/projeto/8427?screen=pedidos",
+      "ativo": true
+    },
+    {
+      "empresa": "ND BOMBAS",
+      "experience_url_etapas": "https://experience.sankhya.com.br/projeto/8674?screen=etapas",
+      "experience_url_pedidos": "https://experience.sankhya.com.br/projeto/8674?screen=pedidos",
+      "ativo": true
+    },
+    {
+      "empresa": "JKC",
+      "experience_url_etapas": "https://experience.sankhya.com.br/projeto/9210?screen=etapas",
+      "experience_url_pedidos": "https://experience.sankhya.com.br/projeto/9210?screen=pedidos",
+      "ativo": true
+    },
+    {
+      "empresa": "WARELINE",
+      "experience_url_etapas": "https://experience.sankhya.com.br/projeto/2818?screen=etapas",
+      "experience_url_pedidos": "https://experience.sankhya.com.br/projeto/2818?screen=pedidos",
+      "ativo": true
+    },
+    {
+      "empresa": "VORTX",
+      "experience_url_etapas": "https://experience.sankhya.com.br/projeto/9358?screen=etapas",
+      "experience_url_pedidos": "https://experience.sankhya.com.br/projeto/9358?screen=pedidos",
+      "ativo": true
+    },
+    {
+      "empresa": "HIDROGAS",
+      "experience_url_etapas": "https://experience.sankhya.com.br/projeto/7358?screen=etapas",
+      "experience_url_pedidos": "https://experience.sankhya.com.br/projeto/7358?screen=pedidos",
+      "ativo": true
+    },
+    {
+      "empresa": "TURBIMAQ",
+      "experience_url_etapas": "https://experience.sankhya.com.br/projeto/9583?screen=etapas",
+      "experience_url_pedidos": "https://experience.sankhya.com.br/projeto/9583?screen=pedidos",
+      "ativo": true
+    },
+    {
+      "empresa": "INDMED",
+      "experience_url_etapas": "https://experience.sankhya.com.br/projeto/7850?screen=etapas",
+      "experience_url_pedidos": "https://experience.sankhya.com.br/projeto/7850?screen=pedidos",
+      "ativo": true
+    },
+    {
+      "empresa": "BETTA",
+      "experience_url_etapas": "https://experience.sankhya.com.br/projeto/8169?screen=etapas",
+      "experience_url_pedidos": "https://experience.sankhya.com.br/projeto/8169?screen=pedidos",
+      "ativo": true
+    },
+    {
+      "empresa": "DJ FORNOS",
+      "experience_url_etapas": "https://experience.sankhya.com.br/projeto/7894?screen=etapas",
+      "experience_url_pedidos": "https://experience.sankhya.com.br/projeto/7894?screen=pedidos",
+      "ativo": true
+    },
+    {
+      "empresa": "NCA",
+      "experience_url_etapas": "https://experience.sankhya.com.br/projeto/9662?screen=etapas",
+      "experience_url_pedidos": "https://experience.sankhya.com.br/projeto/9662?screen=pedidos",
+      "ativo": true
+    },
+    {
+      "empresa": "AUDACCI",
+      "experience_url_etapas": "https://experience.sankhya.com.br/projeto/5118?screen=etapas",
+      "experience_url_pedidos": "https://experience.sankhya.com.br/projeto/5118?screen=pedidos",
+      "ativo": true
+    },
+    {
+      "empresa": "DINOXX",
+      "experience_url_etapas": "https://experience.sankhya.com.br/projeto/8170?screen=etapas",
+      "experience_url_pedidos": "https://experience.sankhya.com.br/projeto/8170?screen=pedidos",
+      "ativo": true
+    },
+    {
+      "empresa": "ALIMENTAMAX",
+      "experience_url_etapas": "https://experience.sankhya.com.br/projeto/7064?screen=etapas",
+      "experience_url_pedidos": "https://experience.sankhya.com.br/projeto/7064?screen=pedidos",
+      "ativo": true
+    },
+    {
+      "empresa": "joao",
+      "experience_url_etapas": "joao.com",
+      "experience_url_pedidos": "joao.com",
+      "ativo": true
+    },
+    {
+      "empresa": "TDF",
+      "experience_url_etapas": "https://experience.sankhya.com.br/projeto/9145?screen=etapas",
+      "experience_url_pedidos": "https://experience.sankhya.com.br/projeto/9145?screen=pedidos",
+      "ativo": true
+    },
+    {
+      "empresa": "WHIRLPOOL",
+      "experience_url_etapas": "https://experience.sankhya.com.br/projeto/2889?screen=etapas",
+      "experience_url_etapas_pedidos": "https://experience.sankhya.com.br/projeto/2889?screen=pedidos",
+      "experience_url_pedidos": "https://experience.sankhya.com.br/projeto/2889?screen=pedidos",
+      "ativo": true
+    },
+    {
+      "empresa": "QUALLYMOTOS",
+      "experience_url_etapas": "https://experience.sankhya.com.br/projeto/3335?screen=etapas",
+      "experience_url_pedidos": "https://experience.sankhya.com.br/projeto/3335?screen=pedidos",
+      "ativo": true
+    },
+    {
+      "empresa": "LIVO",
+      "experience_url_etapas": "https://experience.sankhya.com.br/projeto/9864?screen=etapas",
+      "experience_url_pedidos": "https://experience.sankhya.com.br/projeto/9864?screen=pedidos",
+      "ativo": true
+    }
+  ]
+}
